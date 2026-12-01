@@ -225,7 +225,7 @@ export default async function BlogPage() {
 
       {/* Page Title Banner */}
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 py-10 transition-colors">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl sm:text-4xl font-black font-geomanist text-slate-900 dark:text-white tracking-normal">
@@ -248,7 +248,7 @@ export default async function BlogPage() {
 
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-12">
             {allPosts.map((post, index) => (
               <article

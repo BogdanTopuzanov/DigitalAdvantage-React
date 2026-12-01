@@ -101,7 +101,7 @@ export default async function Home() {
         </section>
 
         {/* 2. WHAT WE DO */}
-        <section className="py-16 lg:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="what-we-do-heading">
+        <section className="py-16 lg:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="what-we-do-heading">
           <div className="max-w-3xl">
             <span className="text-xs font-black tracking-widest text-green-700 dark:text-green-300 uppercase bg-green-100 dark:bg-green-950/70 px-3 py-1 rounded-full inline-block mb-3">
               Provisions & Delivery
@@ -187,7 +187,7 @@ export default async function Home() {
         </p>
 
         {/* OUTREACH PROGRAMMES — отдельная секция */}
-        <section className="py-16 lg:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="outreach-heading">
+        <section className="py-16 lg:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="outreach-heading">
             {/* Outreach Programmes */}
             <div className="pb-4">
               <h3 id="outreach-heading" className="text-2xl font-black text-slate-900 dark:text-white mb-4">
@@ -252,7 +252,7 @@ export default async function Home() {
         </p>
 
         {/* 4. GOVERNANCE, SAFEGUARDING & POLICIES */}
-        <section className="py-16 lg:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="governance-heading">
+        <section className="py-16 lg:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="governance-heading">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
             
             {/* Governance */}
@@ -354,7 +354,7 @@ export default async function Home() {
         </section>
 
         {/* FILM STRIP — hidden (kept for later, not deleted) */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden py-4 hidden" aria-hidden="true">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden py-4 hidden" aria-hidden="true">
           <Image
             src="/images/film-strip-2x.svg"
             alt=""
