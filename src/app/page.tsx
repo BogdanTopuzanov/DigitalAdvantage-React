@@ -113,7 +113,7 @@ export default async function Home() {
 
           <div className="mt-12 space-y-16">
             {/* DISC Provision */}
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-12">
+            <div className="pb-0">
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-4">
                   <h3 className="text-2xl font-black text-slate-900 dark:text-white">
                     DISC - Digital Independent Specialist College

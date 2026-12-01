@@ -1,6 +1,7 @@
 import { type SchemaTypeDefinition } from 'sanity'
 
 import {blockContentType} from './blockContentType'
+import {postContentType} from './postContentType'
 import {categoryType} from './categoryType'
 import {postType} from './postType'
 import {authorType} from './authorType'
@@ -24,5 +25,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     // 3. Social Proof & Rich Text
     testimonialType,
     blockContentType,
+    postContentType,
   ],
 }

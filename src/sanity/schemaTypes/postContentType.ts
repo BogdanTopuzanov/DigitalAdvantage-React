@@ -1,0 +1,128 @@
+import {defineArrayMember, defineField, defineType} from 'sanity'
+import {ImageIcon} from '@sanity/icons/Image'
+import {TextIcon} from '@sanity/icons/Text'
+import {BlockContentIcon} from '@sanity/icons/BlockContent'
+
+/**
+ * Основной контент статьи: массив блоков.
+ * Редактор собирает страницу сверху вниз: текст, картинка слева, картинка справа.
+ * Порядок блоков в Sanity = порядок на странице.
+ */
+export const postContentType = defineType({
+  name: 'postContent',
+  title: 'Article Blocks',
+  type: 'array',
+  of: [
+    // 1. Только текст
+    defineArrayMember({
+      name: 'textSection',
+      title: 'Text only',
+      type: 'object',
+      icon: TextIcon,
+      fields: [
+        defineField({
+          name: 'heading',
+          title: 'Heading (optional)',
+          type: 'string',
+          description: 'Leave empty to show just a paragraph',
+        }),
+        defineField({
+          name: 'text',
+          title: 'Text',
+          type: 'array',
+          of: [defineArrayMember({type: 'block'})],
+        }),
+      ],
+      preview: {
+        select: {title: 'heading', text: 'text'},
+        prepare({title, text}) {
+          const plain = (text || [])
+            .map((b: any) => (b.children || []).map((c: any) => c.text).join(''))
+            .join(' ')
+          return {title: title || plain.slice(0, 60) || 'Text block', subtitle: 'Text only'}
+        },
+      },
+    }),
+
+    // 2. Картинка + текст (картинка слева или справа)
+    defineArrayMember({
+      name: 'mediaSection',
+      title: 'Image + text',
+      type: 'object',
+      icon: ImageIcon,
+      fields: [
+        defineField({
+          name: 'image',
+          title: 'Image',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({name: 'alt', title: 'Alternative text', type: 'string'}),
+            defineField({
+              name: 'caption',
+              title: 'Caption (optional)',
+              type: 'string',
+            }),
+          ],
+        }),
+        defineField({
+          name: 'imagePosition',
+          title: 'Image position',
+          type: 'string',
+          initialValue: 'left',
+          options: {
+            list: [
+              {title: 'Left', value: 'left'},
+              {title: 'Right', value: 'right'},
+            ],
+            layout: 'radio',
+          },
+        }),
+        defineField({
+          name: 'heading',
+          title: 'Heading (optional)',
+          type: 'string',
+        }),
+        defineField({
+          name: 'text',
+          title: 'Text',
+          type: 'array',
+          of: [defineArrayMember({type: 'block'})],
+        }),
+      ],
+      preview: {
+        select: {media: 'image', heading: 'heading', pos: 'imagePosition'},
+        prepare({media, heading, pos}) {
+          return {
+            title: heading || 'Image + text',
+            subtitle: `Image ${pos === 'right' ? 'on the right' : 'on the left'}`,
+            media,
+          }
+        },
+      },
+    }),
+
+    // 3. Старый «Rich text» (headings/lists/quote) — чтобы старые статьи не сломались
+    defineArrayMember({
+      name: 'richtext',
+      title: 'Rich text (headings, lists, quotes)',
+      type: 'object',
+      icon: BlockContentIcon,
+      fields: [
+        defineField({
+          name: 'content',
+          title: 'Content',
+          type: 'blockContent',
+        }),
+      ],
+      preview: {
+        select: {content: 'content'},
+        prepare({content}) {
+          const first = (content || []).find((b: any) => b._type === 'block')
+          const plain = first ? (first.children || []).map((c: any) => c.text).join('') : ''
+          return {title: plain.slice(0, 60) || 'Rich text', subtitle: 'Rich text'}
+        },
+      },
+    }),
+  ],
+})

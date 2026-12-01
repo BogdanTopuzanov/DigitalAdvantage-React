@@ -7,6 +7,79 @@ import Footer from '@/components/Footer';
 
 export const revalidate = 0;
 
+/**
+ * Renders the CMS "Article Blocks" array: text-only sections and image + text sections
+ * (image left or right). Text that is longer than the image flows under it (CSS float).
+ */
+function renderBlocks(blocks: any[]) {
+  return blocks.map((block, index) => {
+    const key = block._key || `blk-${index}`;
+
+    if (block._type === 'richtext') {
+      return (
+        <div key={key} className="not-prose space-y-6">
+          <PortableText value={block.content || []} />
+        </div>
+      );
+    }
+
+    if (block._type === 'mediaSection') {
+      const imageOnRight = block.imagePosition === 'right';
+      return (
+        <div key={key} className="not-prose clear-both py-2">
+          {/* Figure — floats so long text wraps underneath it */}
+          {block.imageUrl && (
+            <figure
+              className={`mb-4 ${imageOnRight ? 'sm:float-right sm:ml-6' : 'sm:float-left sm:mr-6'} sm:w-1/2 max-w-[220px] sm:max-w-[240px] w-full`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={block.imageUrl}
+                alt={block.imageAlt || block.heading || ''}
+                className="w-full h-auto object-cover rounded-lg bg-slate-100 dark:bg-slate-800"
+              />
+              {block.imageCaption && (
+                <figcaption className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  {block.imageCaption}
+                </figcaption>
+              )}
+            </figure>
+          )}
+
+          {block.heading && (
+            <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
+              {block.heading}
+            </h2>
+          )}
+          {(block.text || block.content) && (
+            <div className="text-lg leading-relaxed text-slate-700 dark:text-slate-300 space-y-4">
+              <PortableText value={block.text || block.content} />
+            </div>
+          )}
+          {/* Clear only when the following block is also media — keeps wrap working per block */}
+          <div className="hidden" />
+        </div>
+      );
+    }
+
+    // textSection (and any unknown type with text)
+    return (
+      <div key={key} className="not-prose clear-both py-2">
+        {block.heading && (
+          <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
+            {block.heading}
+          </h2>
+        )}
+        {block.text && (
+          <div className="text-lg leading-relaxed text-slate-700 dark:text-slate-300 space-y-4">
+            <PortableText value={block.text} />
+          </div>
+        )}
+      </div>
+    );
+  });
+}
+
 interface PostPageProps {
   params: Promise<{
     slug: string;
@@ -27,7 +100,19 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         publishedAt,
         "authorName": author->name,
         "categoryTitle": categories[0]->title,
-        body
+        "contentText": body[_type == "block"].children[].text,
+        body,
+        content[]{
+          _type,
+          _key,
+          imagePosition,
+          heading,
+          text,
+          content,
+          "imageUrl": image.asset->url,
+          "imageAlt": image.alt,
+          "imageCaption": image.caption
+        }
       }`,
       { slug }
     );
@@ -263,23 +348,25 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
           {/* Featured Image */}
           {(article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl) && (
-            <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm bg-slate-100 dark:bg-slate-800">
+            <div className="mb-8 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl}
                 alt={article.title}
-                className="w-full h-auto object-cover max-h-[500px]"
+                className="w-full h-auto object-cover max-h-[250px]"
               />
             </div>
           )}
 
           {/* Article Body */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 sm:p-12 shadow-sm transition-colors">
+          <div className="bg-white dark:bg-slate-900 transition-colors">
             <div className="prose prose-slate dark:prose-invert prose-lg max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-              {article.body ? (
+              {article.content && Array.isArray(article.content) && article.content.length > 0 ? (
+                renderBlocks(article.content)
+              ) : article.body ? (
                 <PortableText value={article.body} />
               ) : (
-                article.content?.map((para: string, i: number) => (
+                article.contentText?.map((para: string, i: number) => (
                   <p key={i} className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
                     {para}
                   </p>

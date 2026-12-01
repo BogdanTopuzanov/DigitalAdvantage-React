@@ -72,9 +72,13 @@ export default function Footer({ settings }: FooterProps) {
   const quickLinks = quickLinksRaw
     .filter((item) => !['PopUp', 'Contact'].includes(item.text.trim()))
     // CMS / legacy data still stores a DISC route — point it to the real site, same as the header
-    .map((item) =>
-      item.url && /^\/?disc\/?$/i.test(item.url.trim()) ? { ...item, url: 'https://disc.ac.uk/' } : item
-    );
+    .map((item) => {
+      const raw = (item.url || '').trim();
+      if (/^\/?disc\/?$/i.test(raw) || /(^|\.)disc\.ac\.uk/i.test(raw)) {
+        return { ...item, url: 'https://disc.ac.uk/' };
+      }
+      return item;
+    });
 
   const safeguarding = ((settings?.footerSafeguarding && settings.footerSafeguarding.length > 0) 
     ? settings.footerSafeguarding 

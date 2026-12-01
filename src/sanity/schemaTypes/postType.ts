@@ -63,8 +63,15 @@ export const postType = defineType({
       description: 'The short preview text shown on the main /blog list',
     }),
     defineField({
+      name: 'content',
+      title: 'Article Blocks (recommended)',
+      type: 'postContent',
+      description:
+        'Build the page top-to-bottom: text, image on the left, image on the right. If this is empty, the older "Full Article Content" field below is used.',
+    }),
+    defineField({
       name: 'body',
-      title: 'Full Article Content (Displayed on the Single Post Page)',
+      title: 'Full Article Content (legacy — used if Article Blocks is empty)',
       type: 'blockContent',
       description: 'The complete article body with headings, images, and formatting',
     }),
