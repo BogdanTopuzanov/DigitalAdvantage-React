@@ -70,12 +70,12 @@ export default async function Home() {
 
           {/* Lower block with SVG background — quote at top edge, patterns below unobstructed */}
           <div className="relative w-full overflow-hidden bg-[#3a3a3a] dark:bg-[#f7f9f7] flex flex-col">
-            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-8 sm:pb-12 text-left">
+            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-2 sm:pb-3 text-left">
               <p className="text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
                 Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
               </p>
             </div>
-            <div className="relative w-full shrink-0 pointer-events-none" aria-hidden="true">
+            <div className="relative w-full shrink-0 pointer-events-none -mt-28 sm:-mt-40 lg:-mt-48" aria-hidden="true">
               {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"
@@ -114,21 +114,24 @@ export default async function Home() {
           <div className="mt-12 space-y-16">
             {/* DISC Provision */}
             <div className="border-b border-slate-100 dark:border-slate-800 pb-12">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
-                <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                  DISC - Digital Independent Specialist College
-                </h3>
-                <ExternalLink 
-                  href="https://disc.ac.uk/" 
-                  className="text-sm font-bold text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors inline-flex items-center gap-1"
-                >
-                  Visit disc.ac.uk <span aria-hidden="true">↗</span>
-                </ExternalLink>
-              </div>
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-4">
+                  <h3 className="text-2xl font-black text-slate-900 dark:text-white">
+                    DISC - Digital Independent Specialist College
+                  </h3>
+                </div>
 
-              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-6 font-normal">
-                DISC is the provision at the heart of Digital Advantage. Based in Manchester city centre, DISC offers flexible, specialist education and supported employment pathways for young people aged 16 to 24 with an Education, Health and Care Plan (EHCP). DISC is registered with the Department for Education as an Independent Specialist College and is subject to Ofsted inspection.
-              </p>
+                <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-4 font-normal">
+                  DISC is the provision at the heart of Digital Advantage. Based in Manchester city centre, DISC offers flexible, specialist education and supported employment pathways for young people aged 16 to 24 with an Education, Health and Care Plan (EHCP). DISC is registered with the Department for Education as an Independent Specialist College and is subject to Ofsted inspection.
+                </p>
+
+                <div className="flex justify-end mb-6">
+                  <ExternalLink
+                    href="https://disc.ac.uk/"
+                    className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
+                  >
+                    Visit disc.ac.uk
+                  </ExternalLink>
+                </div>
 
               <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-6 mb-6 border border-slate-100/60 dark:border-slate-800">
                 <h4 className="text-xs font-black tracking-widest text-slate-500 dark:text-slate-400 uppercase mb-3">
@@ -201,13 +204,13 @@ export default async function Home() {
               <div className="flex flex-wrap gap-3 mb-6">
                     <Link
                   href="/blog/your-dna"
-                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-300 dark:border-slate-700 px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
+                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
                 >
                   More about Your DNA
                 </Link>
                 <ExternalLink
                   href="https://sites.google.com/digitaladvantage.org.uk/yourdnashowcase/home"
-                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-300 dark:border-slate-700 px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
+                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
                 >
                   See the Your DNA showcase
                 </ExternalLink>

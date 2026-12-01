@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ExternalLink from './ExternalLink';
 
 export interface FooterItem {
   text: string;
@@ -33,6 +34,9 @@ export default function Footer({ settings }: FooterProps) {
   ];
 
   // 2. Fallback for Safeguarding
+  // PDF points to the same DISC policy file as the in-body Safeguarding button on the home page
+  const SAFEGUARDING_PDF = 'https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf';
+
   const defaultSafeguarding: FooterItem[] = [
     { text: 'Designated Safeguarding Lead: Caroline Dean', isLink: false },
     { 
@@ -40,8 +44,12 @@ export default function Footer({ settings }: FooterProps) {
       url: `mailto:${settings?.email || 'caroline.d@disc.ac.uk'}`, 
       isLink: true 
     },
-    { text: 'Download Safeguarding Policy (PDF)', url: 'https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf', isLink: true },
+    { text: 'Download Safeguarding Policy (PDF)', url: SAFEGUARDING_PDF, isLink: true },
   ];
+
+  // Any Safeguarding entry pointing at a missing/old PDF is redirected to the live one
+  const isDeadPdf = (url?: string) =>
+    !!url && /\.pdf($|\?)/i.test(url) && !url.startsWith('/') && url !== SAFEGUARDING_PDF;
 
   // 3. Fallback for Contact
   const defaultContact: FooterItem[] = [
@@ -65,9 +73,11 @@ export default function Footer({ settings }: FooterProps) {
     // CMS still stores the old internal DISC route — point it to the real site, same as the header
     .map((item) => (item.url === '/disc' ? { ...item, url: 'https://disc.ac.uk/' } : item));
 
-  const safeguarding = (settings?.footerSafeguarding && settings.footerSafeguarding.length > 0) 
+  const safeguarding = ((settings?.footerSafeguarding && settings.footerSafeguarding.length > 0) 
     ? settings.footerSafeguarding 
-    : defaultSafeguarding;
+    : defaultSafeguarding)
+    // Never render a safeguarding link that leads to a missing PDF
+    .map((item) => (isDeadPdf(item.url) ? { ...item, url: SAFEGUARDING_PDF } : item));
 
   const contact = (settings?.footerContact && settings.footerContact.length > 0) 
     ? settings.footerContact 
@@ -91,12 +101,25 @@ export default function Footer({ settings }: FooterProps) {
       }
       const isExternal = item.url.startsWith('http') || item.url.startsWith('mailto:') || item.url.startsWith('tel:');
       if (isExternal) {
+        // External websites get the "You're leaving Digital Advantage" confirmation modal
+        // (same behaviour as the DISC button in the header); mail/tel links open directly.
+        if (item.url.startsWith('http')) {
+          return (
+            <li key={idx}>
+              <ExternalLink
+                href={item.url}
+                ariaLabel={`${item.text} (external site, opens in a new tab)`}
+                className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded px-1 transition-colors inline-block"
+              >
+                {item.text}
+              </ExternalLink>
+            </li>
+          );
+        }
         return (
           <li key={idx}>
             <a 
               href={item.url}
-              target={isExternal && item.url.startsWith('http') ? '_blank' : undefined}
-              rel={isExternal && item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded px-1 transition-colors inline-block"
             >
               {item.text}
