@@ -224,7 +224,7 @@ export default async function BlogPage() {
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
       {/* Page Title Banner */}
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 py-10 transition-colors">
+      <div className="bg-white dark:bg-slate-900 py-10 transition-colors">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -293,7 +293,7 @@ export default async function BlogPage() {
                     </p>
 
                     {/* Tags block */}
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div className="mt-6 pt-4">
                       <div className="flex flex-wrap items-center gap-2">
                         {post.tags.map((tag, tIdx) => (
                           <span
@@ -328,7 +328,7 @@ export default async function BlogPage() {
 
                 {/* Footer metadata line */}
                 {post.categories && post.categories.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 font-medium flex items-center gap-2">
+                  <div className="mt-6 pt-4 text-xs font-medium flex items-center gap-2">
                     <span className="text-slate-500 dark:text-slate-400 font-semibold">Published in:</span>
                     <span>{post.categories.join(', ')}</span>
                   </div>

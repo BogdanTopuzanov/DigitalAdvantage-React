@@ -75,7 +75,7 @@ export default async function Home() {
                 Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
               </p>
             </div>
-            <div className="relative w-full shrink-0 pointer-events-none -mt-16 sm:-mt-24 lg:-mt-28" aria-hidden="true">
+            <div className="relative w-full shrink-0 pointer-events-none -mt-24 sm:-mt-32 lg:-mt-40" aria-hidden="true">
               {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"
@@ -182,7 +182,7 @@ export default async function Home() {
             sizes="100vw"
           />
         </div>
-        <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+        <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-black dark:text-white font-medium">
           DISC Supported Intern: <span className="font-bold text-black dark:text-white">Clara</span> &copy;2025
         </p>
 
@@ -247,7 +247,7 @@ export default async function Home() {
             sizes="100vw"
           />
         </div>
-        <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+        <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-black dark:text-white font-medium">
           DISC Supported Intern: <span className="font-bold text-black dark:text-white">Kieron Ridler</span> &copy;2025
         </p>
 
@@ -326,7 +326,7 @@ export default async function Home() {
           </div>
 
           {/* Compliance & Standards (Accessibility, Privacy, Complaints) */}
-          <div className="mt-16 pt-12 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="mt-16 pt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Accessibility</h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
@@ -366,7 +366,7 @@ export default async function Home() {
 
         {/* 5. SUBTLE TESTIMONIAL QUOTE */}
         {testimonial && (
-          <section className="bg-white dark:bg-slate-900 py-16 border-t border-slate-100 dark:border-slate-800 transition-colors" aria-label="Partner Testimonial">
+          <section className="bg-white dark:bg-slate-900 py-16 transition-colors" aria-label="Partner Testimonial">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <blockquote className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug mb-6">
                 &ldquo;{testimonial.quote}&rdquo;

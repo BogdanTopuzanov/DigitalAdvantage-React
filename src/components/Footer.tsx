@@ -20,7 +20,8 @@ interface FooterProps {
 
 export default function Footer({ settings }: FooterProps) {
   // Routes that do not exist yet — shown as normal text that does nothing when clicked
-  const noopRoutes = new Set(['/disc', '/videos', '/accessibility', '/contact-us', '/popup', '/pop-up']);
+  // ('/disc' is intentionally NOT here: it is remapped to the real DISC site below)
+  const noopRoutes = new Set(['/videos', '/accessibility', '/contact-us', '/popup', '/pop-up']);
 
   const isNoop = (item: FooterItem) =>
     !!item.url && !item.url.startsWith('http') && !item.url.startsWith('mailto:') && !item.url.startsWith('tel:') && noopRoutes.has(item.url);
@@ -70,8 +71,10 @@ export default function Footer({ settings }: FooterProps) {
   // Always drop PopUp and Contact from Quick Links (regardless of CMS data)
   const quickLinks = quickLinksRaw
     .filter((item) => !['PopUp', 'Contact'].includes(item.text.trim()))
-    // CMS still stores the old internal DISC route — point it to the real site, same as the header
-    .map((item) => (item.url === '/disc' ? { ...item, url: 'https://disc.ac.uk/' } : item));
+    // CMS / legacy data still stores a DISC route — point it to the real site, same as the header
+    .map((item) =>
+      item.url && /^\/?disc\/?$/i.test(item.url.trim()) ? { ...item, url: 'https://disc.ac.uk/' } : item
+    );
 
   const safeguarding = ((settings?.footerSafeguarding && settings.footerSafeguarding.length > 0) 
     ? settings.footerSafeguarding 
@@ -147,7 +150,7 @@ export default function Footer({ settings }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#3A3A3A] dark:bg-[#F7F9F7] text-white dark:text-slate-900 py-16 border-t border-slate-800 dark:border-slate-200 transition-colors" aria-labelledby="footer-heading">
+    <footer className="bg-[#3A3A3A] dark:bg-[#F7F9F7] text-white dark:text-slate-900 py-16 transition-colors" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">Site Footer</h2>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -212,7 +215,7 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-slate-800/80 dark:border-slate-300/60 flex flex-col sm:flex-row justify-between items-center text-sm font-medium text-white dark:text-slate-900 gap-4">
+        <div className="mt-16 pt-8 flex flex-col sm:flex-row justify-between items-center text-sm font-medium text-white dark:text-slate-900 gap-4">
           <p>© {new Date().getFullYear()} Digital Advantage. All rights reserved.</p>
           <div className="flex gap-6">
             <a href="https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors">Privacy Policy</a>
