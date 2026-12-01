@@ -331,7 +331,7 @@ export default async function Home() {
               <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Accessibility</h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 We are committed to full accessibility, targeting WCAG 2.2 AA standards. If you encounter any access difficulties, please contact{" "}
-                <a href="mailto:hello@digitaladvantage.org.uk" className="text-green-700 dark:text-green-400 hover:underline">
+                <a href="mailto:hello@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
                   hello@digitaladvantage.org.uk
                 </a>.
               </p>
