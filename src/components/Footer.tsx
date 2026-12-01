@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import ExternalLink from './ExternalLink';
-import { DISC_EXTERNAL_URL, SAFEGUARDING_POLICY_PDF } from '@/lib/links';
 
 export interface FooterItem {
   text: string;
@@ -20,14 +18,18 @@ interface FooterProps {
 }
 
 export default function Footer({ settings }: FooterProps) {
+  // Routes that do not exist yet — shown as normal text that does nothing when clicked
+  const noopRoutes = new Set(['/disc', '/videos', '/accessibility', '/contact-us', '/popup', '/pop-up']);
+
+  const isNoop = (item: FooterItem) =>
+    !!item.url && !item.url.startsWith('http') && !item.url.startsWith('mailto:') && !item.url.startsWith('tel:') && noopRoutes.has(item.url);
+
   // 1. Fallback for Quick Links
   const defaultQuickLinks: FooterItem[] = [
     { text: 'Home', url: '/', isLink: true },
-    { text: 'PopUp', url: '/popup', isLink: true },
-    { text: 'DISC', url: DISC_EXTERNAL_URL, isLink: true },
+    { text: 'DISC', url: 'https://disc.ac.uk/', isLink: true },
     { text: 'Videos', url: '/videos', isLink: true },
     { text: 'Blog', url: '/blog', isLink: true },
-    { text: 'Contact', url: '/contact-us', isLink: true },
   ];
 
   // 2. Fallback for Safeguarding
@@ -38,7 +40,7 @@ export default function Footer({ settings }: FooterProps) {
       url: `mailto:${settings?.email || 'caroline.d@disc.ac.uk'}`, 
       isLink: true 
     },
-    { text: 'Download Safeguarding Policy (PDF)', url: SAFEGUARDING_POLICY_PDF, isLink: true },
+    { text: 'Download Safeguarding Policy (PDF)', url: 'https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf', isLink: true },
   ];
 
   // 3. Fallback for Contact
@@ -53,16 +55,18 @@ export default function Footer({ settings }: FooterProps) {
     },
   ];
 
-  const quickLinks = (settings?.footerQuickLinks && settings.footerQuickLinks.length > 0) 
-    ? settings.footerQuickLinks.map((l: FooterItem) => 
-        /^disc$/i.test(l.text.trim()) ? { ...l, url: DISC_EXTERNAL_URL, isLink: true } : l
-      )
+  const quickLinksRaw = (settings?.footerQuickLinks && settings.footerQuickLinks.length > 0) 
+    ? settings.footerQuickLinks 
     : defaultQuickLinks;
 
+  // Always drop PopUp and Contact from Quick Links (regardless of CMS data)
+  const quickLinks = quickLinksRaw
+    .filter((item) => !['PopUp', 'Contact'].includes(item.text.trim()))
+    // CMS still stores the old internal DISC route — point it to the real site, same as the header
+    .map((item) => (item.url === '/disc' ? { ...item, url: 'https://disc.ac.uk/' } : item));
+
   const safeguarding = (settings?.footerSafeguarding && settings.footerSafeguarding.length > 0) 
-    ? settings.footerSafeguarding.map((l: FooterItem) =>
-        (/safeguard.*(policy|download)/i.test(l.text) || /\.pdf(\?|#|$)/i.test(l.url || '')) ? { ...l, url: SAFEGUARDING_POLICY_PDF, isLink: true } : l
-      )
+    ? settings.footerSafeguarding 
     : defaultSafeguarding;
 
   const contact = (settings?.footerContact && settings.footerContact.length > 0) 
@@ -71,32 +75,17 @@ export default function Footer({ settings }: FooterProps) {
 
   // Helper renderer for a single footer line
   const renderItem = (item: FooterItem, idx: number) => {
-    const isPdf = !!item.url && /\.pdf(\?|#|$)/i.test(item.url);
-    if (item.isLink && item.url && isPdf) {
-      // Policy PDFs go straight to the file, no "leaving the site" modal.
-      return (
-        <li key={idx}>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-slate-300 font-medium hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 rounded px-1 transition-colors inline-block"
-          >
-            {item.text}
-          </a>
-        </li>
-      );
-    }
     if (item.isLink && item.url) {
-      if (item.url === DISC_EXTERNAL_URL) {
+      // Route that doesn't exist yet: looks identical, but click does nothing
+      if (isNoop(item)) {
         return (
           <li key={idx}>
-            <ExternalLink
-              href={DISC_EXTERNAL_URL}
-              className="text-slate-300 font-medium hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 rounded px-1 transition-colors inline-block"
+            <span
+              aria-disabled="true"
+              className="text-white dark:text-slate-900 font-medium inline-block select-none"
             >
               {item.text}
-            </ExternalLink>
+            </span>
           </li>
         );
       }
@@ -106,7 +95,9 @@ export default function Footer({ settings }: FooterProps) {
           <li key={idx}>
             <a 
               href={item.url}
-              className="text-slate-300 font-medium hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 rounded px-1 transition-colors inline-block"
+              target={isExternal && item.url.startsWith('http') ? '_blank' : undefined}
+              rel={isExternal && item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+              className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded px-1 transition-colors inline-block"
             >
               {item.text}
             </a>
@@ -117,7 +108,7 @@ export default function Footer({ settings }: FooterProps) {
         <li key={idx}>
           <Link 
             href={item.url}
-            className="text-slate-300 font-medium hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 rounded px-1 transition-colors inline-block"
+            className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded px-1 transition-colors inline-block"
           >
             {item.text}
           </Link>
@@ -126,14 +117,14 @@ export default function Footer({ settings }: FooterProps) {
     }
 
     return (
-      <li key={idx} className="text-slate-300 font-medium leading-relaxed">
+      <li key={idx} className="text-white dark:text-slate-900 font-medium leading-relaxed">
         {item.text}
       </li>
     );
   };
 
   return (
-    <footer className="bg-slate-900 dark:bg-black text-white py-16 border-t border-slate-800 dark:border-slate-900 transition-colors" aria-labelledby="footer-heading">
+    <footer className="bg-[#3A3A3A] dark:bg-[#F7F9F7] text-white dark:text-slate-900 py-16 border-t border-slate-800 dark:border-slate-200 transition-colors" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">Site Footer</h2>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -142,25 +133,32 @@ export default function Footer({ settings }: FooterProps) {
           {/* Column 1: Brand Logo & Mission (4 columns) */}
           <div className="lg:col-span-4 flex flex-col items-start space-y-4">
             <Link href="/" className="inline-block group focus:outline-none focus:ring-4 focus:ring-green-500 rounded p-1">
+              {/* Light logo: white text + green symbol on dark bg */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/images/logo-footer.png" 
                 alt="Digital Advantage Logo" 
-                className="h-7 sm:h-10 w-auto max-w-full object-contain group-hover:brightness-110 transition-all"
+                className="h-7 sm:h-10 w-auto max-w-full object-contain group-hover:brightness-110 transition-all dark:hidden"
+              />
+              {/* Dark logo: dark text + green symbol on light bg */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img 
+                src="/images/Logo-Footer-Green+Grey-Fine.svg" 
+                alt="Digital Advantage Logo" 
+                className="h-7 sm:h-10 w-auto max-w-full object-contain transition-all hidden dark:block"
               />
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-xs sm:max-w-sm">
+            <p className="text-sm text-white dark:text-slate-900 leading-relaxed max-w-xs sm:max-w-sm">
               {settings?.footerAbout || 'Digital Advantage is a registered charity in England and Wales. We help young neurodivergent people and individuals with SEND gain creative, digital and employability skills.'}
             </p>
-            <span className="inline-block px-3 py-1 bg-slate-800 border border-slate-700/60 rounded-full text-xs font-semibold text-green-400">
+            <p className="text-sm text-white dark:text-slate-900 font-medium">
               Registered Charity No. 1188836
-            </span>
+            </p>
           </div>
 
           {/* Column 2: Quick Links (2 columns) */}
           <nav aria-label="Footer Navigation" className="lg:col-span-2">
-            <h3 className="text-sm font-black tracking-widest text-slate-400 uppercase mb-6 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+            <h3 className="text-sm font-black tracking-widest text-white dark:text-slate-900 uppercase mb-6">
               Quick Links
             </h3>
             <ul className="space-y-3">
@@ -170,8 +168,7 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Column 3: Safeguarding (3 columns) */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-black tracking-widest text-slate-400 uppercase mb-6 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+            <h3 className="text-sm font-black tracking-widest text-white dark:text-slate-900 uppercase mb-6">
               Safeguarding
             </h3>
             <ul className="space-y-3">
@@ -181,8 +178,7 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Column 4: Contact Us (3 columns) */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-black tracking-widest text-slate-400 uppercase mb-6 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+            <h3 className="text-sm font-black tracking-widest text-white dark:text-slate-900 uppercase mb-6">
               Contact Us
             </h3>
             <ul className="space-y-3">
@@ -193,12 +189,12 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center text-sm font-medium text-slate-500 gap-4">
+        <div className="mt-16 pt-8 border-t border-slate-800/80 dark:border-slate-300/60 flex flex-col sm:flex-row justify-between items-center text-sm font-medium text-white dark:text-slate-900 gap-4">
           <p>© {new Date().getFullYear()} Digital Advantage. All rights reserved.</p>
           <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-slate-400 transition-colors">Privacy Policy</Link>
-            <Link href="/accessibility" className="hover:text-slate-400 transition-colors">Accessibility</Link>
-            <Link href="/contact-us" className="hover:text-slate-400 transition-colors">Contact</Link>
+            <a href="https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors">Privacy Policy</a>
+            <span aria-disabled="true" className="text-white dark:text-slate-900 font-medium select-none">Accessibility</span>
+            <span className="text-white dark:text-slate-900 font-medium">Contact</span>
           </div>
         </div>
       </div>

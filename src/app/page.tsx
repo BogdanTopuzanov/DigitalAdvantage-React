@@ -4,7 +4,6 @@ import { client } from "@/sanity/lib/client";
 import Header from "@/components/Header";
 import ExternalLink from "@/components/ExternalLink";
 import Footer from "@/components/Footer";
-import { DISC_EXTERNAL_URL, SAFEGUARDING_POLICY_PDF } from "@/lib/links";
 
 export const revalidate = 0; // Disable static caching so updates from Sanity appear instantly
 
@@ -70,30 +69,33 @@ export default async function Home() {
           </div>
 
           {/* Lower block with SVG background — quote at top edge, patterns below unobstructed */}
-          <div className="relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] pb-24 sm:pb-28 lg:pb-32 overflow-hidden">
-            <div className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-              {/* Light mode: dark isometric band — scrolls with the page, fixed overall height (never the same height as the viewport), so the composition is identical at every width and only the height below the pattern is cropped */}
+          <div className="relative w-full overflow-hidden bg-[#3a3a3a] dark:bg-[#f7f9f7] flex flex-col">
+            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-8 sm:pb-12 text-left">
+              <p className="text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
+                Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
+              </p>
+            </div>
+            <div className="relative w-full shrink-0 pointer-events-none" aria-hidden="true">
+              {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"
                 alt=""
-                fill
-                className="object-cover object-bottom block dark:hidden"
+                width={1920}
+                height={700}
+                className="w-full h-auto dark:hidden"
                 priority
+                sizes="100vw"
               />
               {/* Dark mode: light isometric band */}
               <Image
                 src="/images/da-isometric-band-light.svg"
                 alt=""
-                fill
-                className="object-cover object-bottom hidden dark:block"
+                width={1920}
+                height={700}
+                className="w-full h-auto hidden dark:block"
                 priority
+                sizes="100vw"
               />
-            </div>
-
-            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 text-left">
-              <p className="text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
-                Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
-              </p>
             </div>
           </div>
         </section>
@@ -112,22 +114,21 @@ export default async function Home() {
           <div className="mt-12 space-y-16">
             {/* DISC Provision */}
             <div className="border-b border-slate-100 dark:border-slate-800 pb-12">
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-4">
-                DISC - Digital Independent Specialist College
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
+                <h3 className="text-2xl font-black text-slate-900 dark:text-white">
+                  DISC - Digital Independent Specialist College
+                </h3>
+                <ExternalLink 
+                  href="https://disc.ac.uk/" 
+                  className="text-sm font-bold text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors inline-flex items-center gap-1"
+                >
+                  Visit disc.ac.uk <span aria-hidden="true">↗</span>
+                </ExternalLink>
+              </div>
 
               <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-6 font-normal">
                 DISC is the provision at the heart of Digital Advantage. Based in Manchester city centre, DISC offers flexible, specialist education and supported employment pathways for young people aged 16 to 24 with an Education, Health and Care Plan (EHCP). DISC is registered with the Department for Education as an Independent Specialist College and is subject to Ofsted inspection.
               </p>
-
-              <div className="flex justify-end mb-6">
-                <ExternalLink
-                  href={DISC_EXTERNAL_URL}
-                  className="inline-flex items-center justify-center font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 dark:hover:bg-green-500 hover:border-green-600 dark:hover:border-green-500 hover:text-white dark:hover:text-slate-950 transition-all"
-                >
-                  Visit disc.ac.uk
-                </ExternalLink>
-              </div>
 
               <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-6 mb-6 border border-slate-100/60 dark:border-slate-800">
                 <h4 className="text-xs font-black tracking-widest text-slate-500 dark:text-slate-400 uppercase mb-3">
@@ -151,8 +152,8 @@ export default async function Home() {
 
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 All DISC programmes are funded through Education, Health and Care Plans commissioned by local authorities. To refer a young person or make an enquiry, contact:{" "}
-                <a href="mailto:clare.o@disc.ac.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
-                  clare.o@disc.ac.uk
+                <a href="mailto:admissions@disc.ac.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
+                  admissions@disc.ac.uk
                 </a>
               </p>
             </div>
@@ -198,15 +199,15 @@ export default async function Home() {
                 An intensive and transformative digital work experience programme.
               </p>
               <div className="flex flex-wrap gap-3 mb-6">
-                <Link
+                    <Link
                   href="/blog/your-dna"
-                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 dark:hover:bg-green-500 hover:border-green-600 dark:hover:border-green-500 hover:text-white dark:hover:text-slate-950 transition-all"
+                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-300 dark:border-slate-700 px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
                 >
                   More about Your DNA
                 </Link>
                 <ExternalLink
                   href="https://sites.google.com/digitaladvantage.org.uk/yourdnashowcase/home"
-                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 dark:hover:bg-green-500 hover:border-green-600 dark:hover:border-green-500 hover:text-white dark:hover:text-slate-950 transition-all"
+                  className="inline-flex items-center gap-2 font-bold text-sm border border-slate-300 dark:border-slate-700 px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
                 >
                   See the Your DNA showcase
                 </ExternalLink>
@@ -253,8 +254,7 @@ export default async function Home() {
             
             {/* Governance */}
             <div>
-              <h2 id="governance-heading" className="text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-600"></span>
+              <h2 id="governance-heading" className="text-xl font-black text-slate-900 dark:text-white mb-4">
                 Governance & Accountability
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-4">
@@ -263,7 +263,7 @@ export default async function Home() {
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-4">
                 Our trustees&apos; annual report and accounts are filed with and publicly available from the Charity Commission for England and Wales at the{" "}
                 <ExternalLink 
-                  href="https://register-of-charities.charitycommission.gov.uk/" 
+                  href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5141122?_uk_gov_ccew_onereg_charitydetails_web_portlet_CharityDetailsPortlet_organisationNumber=5141122" 
                   className="font-bold text-green-700 dark:text-green-400 hover:underline"
                 >
                   Register of Charities
@@ -279,8 +279,7 @@ export default async function Home() {
 
             {/* Safeguarding */}
             <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-600"></span>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white mb-4">
                 Safeguarding
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-4">
@@ -293,22 +292,19 @@ export default async function Home() {
                 </a>)
               </p>
               <div className="flex flex-col gap-3 pt-2">
+                {/* HIDDEN: DA Safeguarding Policy (kept for later, not deleted) */}
                 <a
-                  href={SAFEGUARDING_POLICY_PDF}
+                  href="https://www.digitaladvantage.org.uk/wp-content/uploads/2025/02/DA-Safeguarding-and-Protection-Policy-and-Procedures-2025-1.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 text-sm font-bold text-slate-800 dark:text-slate-200 hover:text-green-700 dark:hover:text-green-400 transition-colors group"
+                  className="hidden"
+                  aria-hidden="true"
+                  tabIndex={-1}
                 >
-                  <span className="w-9 h-9 shrink-0 flex items-center justify-center" aria-hidden="true">
-                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-9 h-9">
-                      <rect width="36" height="36" rx="6" fill="#E53E3E"/>
-                      <text x="18" y="24" textAnchor="middle" fontSize="11" fontWeight="bold" fill="white" fontFamily="Arial, sans-serif">PDF</text>
-                    </svg>
-                  </span>
                   Download DA Safeguarding Policy
                 </a>
                 <a
-                  href="https://www.digitaladvantage.org.uk/wp-content/uploads/2025/02/DISC-Safeguarding-and-Protection-Policy-and-Procedures.pdf"
+                  href="https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 text-sm font-bold text-slate-800 dark:text-slate-200 hover:text-green-700 dark:hover:text-green-400 transition-colors group"
@@ -353,6 +349,17 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {/* FILM STRIP — hidden (kept for later, not deleted) */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden py-4 hidden" aria-hidden="true">
+          <Image
+            src="/images/film-strip-2x.svg"
+            alt=""
+            width={1920}
+            height={200}
+            className="w-full h-auto block rounded-xl"
+          />
+        </div>
 
         {/* 5. SUBTLE TESTIMONIAL QUOTE */}
         {testimonial && (
