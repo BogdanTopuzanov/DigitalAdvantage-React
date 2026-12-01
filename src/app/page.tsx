@@ -67,35 +67,34 @@ export default async function Home() {
                 </>
               )}
             </p>
-
-            {/* Quote — pulled up tight above the pattern */}
-            <p className="mt-8 text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
-              Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
-            </p>
           </div>
 
           {/* Lower block with SVG background — quote at top edge, patterns below unobstructed */}
-          <div className="relative w-full">
-            <div
-              className="pointer-events-none w-full h-[130px] sm:h-[170px] lg:h-[200px] block dark:hidden"
-              aria-hidden="true"
-              style={{
-                backgroundImage: "url(/images/da-isometric-band.svg)",
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "bottom left",
-                backgroundSize: "100% auto",
-              }}
-            />
-            <div
-              className="pointer-events-none w-full h-[130px] sm:h-[170px] lg:h-[200px] hidden dark:block"
-              aria-hidden="true"
-              style={{
-                backgroundImage: "url(/images/da-isometric-band-light.svg)",
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "bottom left",
-                backgroundSize: "100% auto",
-              }}
-            />
+          <div className="relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] pb-24 sm:pb-28 lg:pb-32 overflow-hidden">
+            <div className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              {/* Light mode: dark isometric band — scrolls with the page, fixed overall height (never the same height as the viewport), so the composition is identical at every width and only the height below the pattern is cropped */}
+              <Image
+                src="/images/da-isometric-band.svg"
+                alt=""
+                fill
+                className="object-cover object-bottom block dark:hidden"
+                priority
+              />
+              {/* Dark mode: light isometric band */}
+              <Image
+                src="/images/da-isometric-band-light.svg"
+                alt=""
+                fill
+                className="object-cover object-bottom hidden dark:block"
+                priority
+              />
+            </div>
+
+            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 text-left">
+              <p className="text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
+                Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -354,17 +353,6 @@ export default async function Home() {
             </div>
           </div>
         </section>
-
-        {/* FILM STRIP — aligned with container width */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden py-4" aria-hidden="true">
-          <Image
-            src="/images/film-strip-2x.svg"
-            alt=""
-            width={1920}
-            height={200}
-            className="w-full h-auto block rounded-xl"
-          />
-        </div>
 
         {/* 5. SUBTLE TESTIMONIAL QUOTE */}
         {testimonial && (
