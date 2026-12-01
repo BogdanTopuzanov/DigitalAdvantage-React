@@ -75,7 +75,7 @@ export default async function Home() {
                 Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
               </p>
             </div>
-            <div className="relative w-full shrink-0 pointer-events-none -mt-28 sm:-mt-40 lg:-mt-48" aria-hidden="true">
+            <div className="relative w-full shrink-0 pointer-events-none -mt-16 sm:-mt-24 lg:-mt-28" aria-hidden="true">
               {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"
@@ -289,10 +289,10 @@ export default async function Home() {
                 The safety and welfare of all children and young people in our programmes is our highest priority. Digital Advantage operates a comprehensive safeguarding policy in line with statutory guidance and funder requirements.
               </p>
               <p className="text-sm text-slate-700 dark:text-slate-300 font-bold mb-4">
-                Designated Safeguarding Lead: Caroline Dean (
+                Designated Safeguarding Lead: Caroline Dean{" "}
                 <a href="mailto:caroline.d@disc.ac.uk" className="text-green-700 dark:text-green-400 hover:underline font-bold">
                   caroline.d@disc.ac.uk
-                </a>)
+                </a>
               </p>
               <div className="flex flex-col gap-3 pt-2">
                 {/* HIDDEN: DA Safeguarding Policy (kept for later, not deleted) */}
@@ -328,8 +328,8 @@ export default async function Home() {
           {/* Compliance & Standards (Accessibility, Privacy, Complaints) */}
           <div className="mt-16 pt-12 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Accessibility</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
+              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Accessibility</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 We are committed to full accessibility, targeting WCAG 2.2 AA standards. If you encounter any access difficulties, please contact{" "}
                 <a href="mailto:hello@digitaladvantage.org.uk" className="text-green-700 dark:text-green-400 hover:underline">
                   hello@digitaladvantage.org.uk
@@ -338,15 +338,15 @@ export default async function Home() {
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Privacy & GDPR</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
+              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Privacy & GDPR</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 Registered with the ICO as a data controller. All personal data is processed in accordance with UK GDPR and the Data Protection Act 2018. Full privacy policy available on request.
               </p>
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Complaints Procedure</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
+              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Complaints Procedure</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 Complaints are acknowledged within 5 working days and aimed to be resolved within 20 days. Formal educational complaints follow DISC procedures.
               </p>
             </div>

@@ -34,7 +34,7 @@ export default function Footer({ settings }: FooterProps) {
   ];
 
   // 2. Fallback for Safeguarding
-  // PDF points to the same DISC policy file as the in-body Safeguarding button on the home page
+  // Runs in the browser too: ExternalLink needs a plain http(s) href
   const SAFEGUARDING_PDF = 'https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf';
 
   const defaultSafeguarding: FooterItem[] = [
