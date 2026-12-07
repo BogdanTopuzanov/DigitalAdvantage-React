@@ -107,11 +107,11 @@ export default async function BlogPage() {
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-12">
+          <div className="space-y-10">
             {allPosts.map((post, index) => (
               <article
                 key={post.slug || index}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all overflow-hidden p-6 sm:p-8"
+                className="py-2"
               >
                 {/* Header: Title, Date, Author */}
                 <header className="mb-6">
@@ -133,7 +133,7 @@ export default async function BlogPage() {
                   <div className="md:col-span-5 lg:col-span-5">
                     <Link 
                       href={`/blog/${post.slug}`} 
-                      className="block group overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800 shadow-inner bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
+                      className="block group overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img

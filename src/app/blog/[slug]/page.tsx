@@ -83,7 +83,8 @@ function SanityFigure({
  * Renders rich text (Portable Text). An explicit `image` type is required here:
  * Sanity sends image blocks, but without a component they are silently dropped.
  */
-const richTextComponents = {
+function makeRichTextComponents(alignMap: Record<string, string>) {
+  return {
   types: {
     image: ({ value }: any) => (
       <SanityFigure value={value} className="my-6" imgClassName="w-full h-auto" />
@@ -91,32 +92,32 @@ const richTextComponents = {
   },
   block: {
     // Text alignment set in the editor (left / center / right) wins; otherwise inherit.
-    normal: ({ children, value }: any) => (
-      <p className={alignClass(value)}>{children}</p>
-    ),
+    // NOTE: the PortableText runtime does not pass `value` into these components,
+    // so the alignment is taken from the block context instead (see `inlineBlock`).
+    normal: ({ children }: any) => <p>{children}</p>,
     h1: ({ children, value }: any) => (
-      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 ${alignClass(value)}`}>
+      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 `}>
         {children}
       </h2>
     ),
     h2: ({ children, value }: any) => (
-      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 ${alignClass(value)}`}>
+      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 `}>
         {children}
       </h2>
     ),
     h3: ({ children, value }: any) => (
-      <h3 className={`font-geomanist text-xl font-black text-slate-900 dark:text-white mb-2 ${alignClass(value)}`}>
+      <h3 className={`font-geomanist text-xl font-black text-slate-900 dark:text-white mb-2 `}>
         {children}
       </h3>
     ),
     h4: ({ children, value }: any) => (
-      <h4 className={`font-geomanist text-lg font-black text-slate-900 dark:text-white mb-2 ${alignClass(value)}`}>
+      <h4 className={`font-geomanist text-lg font-black text-slate-900 dark:text-white mb-2 `}>
         {children}
       </h4>
     ),
-    blockquote: ({ children, value }: any) => (
+    blockquote: ({ children }: any) => (
       <blockquote
-        className={`border-l-4 border-[#31E523] pl-4 sm:pl-6 my-6 italic text-slate-600 dark:text-slate-300 ${alignClass(value)}`}
+        className="border-l-4 border-[#31E523] pl-4 sm:pl-6 my-6 italic text-slate-600 dark:text-slate-300"
       >
         {children}
       </blockquote>
@@ -127,6 +128,9 @@ const richTextComponents = {
     number: ({ children }: any) => <ol className="list-decimal pl-6 space-y-2">{children}</ol>,
   },
   marks: {
+    span: ({ children, value }: any) => (
+      <span data-align={alignMap[value?._key] || undefined}>{children}</span>
+    ),
     link: ({ value, children }: any) => (
       <a
         href={value?.href}
@@ -138,19 +142,31 @@ const richTextComponents = {
       </a>
     ),
   },
-};
-
-/** Map the block style chosen in the editor to a CSS text-alignment class. */
-function alignClass(value: any) {
-  const style = value?.style;
-  return style === 'center' ? 'text-center' : style === 'right' ? 'text-right' : '';
+  };
 }
 
-/** Alignment chosen in the editor (style left/center/right), read from the first paragraph. */
-function blockAlign(value: any) {
-  const first = (value?.content || []).find((b: any) => b?._type === 'block');
-  const style = first?.style;
-  return style === 'center' ? 'text-center' : style === 'right' ? 'text-right' : '';
+/** Map an alignment value ("left" | "center" | "right") to a CSS class. */
+function alignClass(value: any) {
+  const v = typeof value === 'string' ? value : value?.style;
+  return v === 'center' ? 'text-center' : v === 'right' ? 'text-right' : '';
+}
+
+/**
+ * Map each Portable Text block to its alignment, keyed by _key, so the mark
+ * serializer can close/reopen the current group. The `styles` chosen in Sanity
+ * (`left` | `center` | `right`) drive it; unknown styles inherit the previous one.
+ */
+function buildAlignMap(blocks: any[]) {
+  const map: Record<string, string> = {};
+  let current = '';
+  for (const b of blocks || []) {
+    const st = b?.style;
+    if (st === 'center') current = 'text-center';
+    else if (st === 'right') current = 'text-right';
+    else if (st === 'left') current = '';
+    if (b?._key) map[b._key] = current;
+  }
+  return map;
 }
 
 /**
@@ -167,7 +183,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
     // 1. Text only
     if (block._type === 'textSection') {
       return [
-        <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
+        <div key={key} className="clear-both py-2">
           {block.heading && (
             <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
               {block.heading}
@@ -175,7 +191,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
           )}
           {block.text && (
             <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
-              <PortableText value={block.text} components={richTextComponents} />
+              <PortableText value={block.text} components={makeRichTextComponents(buildAlignMap(block.text || block.content || []))} />
             </div>
           )}
         </div>
@@ -187,7 +203,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
       const onRight = block.imagePosition === 'right';
       const portrait = dimsOf(block.image)?.portrait === true;
       return [
-        <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
+        <div key={key} className="clear-both py-2">
           {block.image && (
             <SanityFigure
               value={block.image}
@@ -209,7 +225,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
           )}
           {block.text && (
             <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
-              <PortableText value={block.text} components={richTextComponents} />
+              <PortableText value={block.text} components={makeRichTextComponents(buildAlignMap(block.text || block.content || []))} />
             </div>
           )}
         </div>
@@ -250,13 +266,13 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
     if (block._type === 'richtext') {
       return [
         <div key={key} className="clear-both py-2 text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
-          <PortableText value={block.content || []} components={richTextComponents} />
+          <PortableText value={block.content || []} components={makeRichTextComponents(buildAlignMap(block.text || block.content || []))} />
         </div>
       ];
     }
     // Fallback: any other block that carries heading/text
     return [
-      <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
+      <div key={key} className="clear-both py-2">
         {block.heading && (
           <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
             {block.heading}
@@ -264,7 +280,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
         )}
         {block.text && (
           <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
-            <PortableText value={block.text} components={richTextComponents} />
+            <PortableText value={block.text} components={makeRichTextComponents(buildAlignMap(block.text || block.content || []))} />
           </div>
         )}
       </div>
@@ -387,7 +403,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </Link>
 
           {/* Article Header */}
-          <header className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-sm mb-8 transition-colors">
+          <header className="mb-8">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="px-3 py-1 bg-green-100 dark:bg-green-950/70 text-green-800 dark:text-green-300 font-bold text-xs uppercase tracking-wider rounded-full">
                 {article.categoryTitle || 'Article'}
@@ -439,12 +455,12 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           )}
 
           {/* Article Body */}
-          <div className="bg-white dark:bg-slate-900 transition-colors">
+          <div>
             <div className="prose prose-slate dark:prose-invert prose-lg max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
               {article.content && Array.isArray(article.content) && article.content.length > 0 ? (
                 renderBlocks(article.content, article.mainImage)
               ) : article.body ? (
-                <PortableText value={article.body} components={richTextComponents} />
+                <PortableText value={article.body} components={makeRichTextComponents(buildAlignMap(article.body))} />
               ) : (
                 article.contentText?.map((para: string, i: number) => (
                   <p key={i} className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
