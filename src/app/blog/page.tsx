@@ -27,39 +27,35 @@ export default async function BlogPage() {
   // 2. Fetch posts from Sanity if any exist
   let sanityPosts: BlogPost[] = [];
   try {
-    const rawSanity = await client.fetch(`*[_type == "post"] | order(publishedAt desc) {
+    const rawSanity = await client.fetch(`*[_type == "post"] | order(_createdAt asc) {
       _id,
       title,
       "slug": slug.current,
       "image": mainImage.asset->url,
       publishedAt,
+      dateLabel,
       "author": author->name,
       "categories": categories[]->title,
       excerpt
     }`);
 
-    const localBlogImages: Record<string, string> = {
-      'your-dna': '/images/blog/Celebration-event-County-Hall-2025-2-460x260_c.webp',
-      'echoes-of-the-caribbean': '/images/blog/Caribean02-1-scaled-460x260_c.jpg',
-      'celebrating-a-decade-of-outreach-programmes-in-lancashire': '/images/blog/john-thompson-460x260_c.png',
-      'digital-skills-partners-for-schools-and-colleges': '/images/blog/Screenshot-2024-06-13-at-14.26.45-2-460x260_c.png',
-      'discovering-social-media-marketing-a-day-with-ben-simpson': '/images/blog/IMG_6192-scaled-460x260_c.jpg',
-      'meetings-that-make-a-difference': '/images/blog/inclusiveJobs-460x260_c.png',
-      'dylan-apprenticeship-story': '/images/blog/dylan-460x260_c.png',
-      'launch-of-disc': '/images/blog/DISC-logo-with-title-2-460x260_c.png',
-      'pupils-with-send-learn-skills-for-digital-careers': '/images/blog/WP_Digital_Advantage_SEND_140219_04-scaled-460x260_c.jpg',
-    };
-
     if (rawSanity && rawSanity.length > 0) {
       sanityPosts = rawSanity.map((p: any) => ({
         title: p.title || 'Untitled Post',
-        date: p.publishedAt
-          ? String(p.publishedAt).slice(0, 10)
-          : 'Recent Post',
+        date: p.dateLabel
+          ? String(p.dateLabel).trim()
+          : p.publishedAt
+            ? new Date(String(p.publishedAt)).toLocaleDateString('en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            : 'Recent Post',
         author: p.author || 'Digital Advantage',
         text: p.excerpt || 'Read this newly published story directly from our Sanity content management system.',
         tags: p.categories || ['News', 'Digital Advantage'],
-        image: p.image || localBlogImages[p.slug] || '/images/blog/Celebration-event-County-Hall-2025-2-460x260_c.webp',
+        image: p.image || '',
         slug: p.slug || 'post',
         categories: p.categories || ['News'],
         isFromSanity: true,
@@ -69,141 +65,8 @@ export default async function BlogPage() {
     console.error('Failed to fetch posts from Sanity:', error);
   }
 
-  // 3. The Authentic Publications from Digital Advantage
-  const authenticPosts: BlogPost[] = [
-    {
-      title: 'Your DNA Manchester',
-      date: 'Wednesday, 28 May 2025',
-      author: 'Ezra Rushen',
-      text: "On Friday 7th March we marked another fantastic year of Your Digital News Agency, our flagship outreach programme. This year's programme involved 43 students from four schools and colleges across Greater Manchester, who each spent a full week building their own multimedia-rich websites showcasing life at their schools.",
-      tags: ['digital careers', 'Your DNA', 'Outreach', 'SEND'],
-      image: '/images/blog/Your-DNA-Manchester.png',
-      slug: 'your-dna-manchester',
-      categories: ['Careers', 'Outreach'],
-    },
-    {
-      title: 'Digital Advantage wins Gold Award',
-      date: 'Thursday, 03 April 2025',
-      author: 'Ezra Rushen',
-      text: "Digital Advantage are proud to announce that they have recently been awarded the Neuro Diversity Employment Index (NDEI) Gold Award by Autistica, the UK's leading research-led campaigning organisation for Autism. Our aggregated score is 87 out of 100, putting us alongside some of the most progressive organisations in the UK.",
-      tags: ['Autism', 'NDEI', 'Neurodiversity', 'Awards'],
-      image: '/images/blog/How-to-build-a-Box.png',
-      slug: 'digital-advantage-wins-gold-award',
-      categories: ['Careers', 'Awards'],
-    },
-    {
-      title: 'Digital Advantage & SENDCode come together to deliver DISC',
-      date: 'Tuesday, 31 October 2023',
-      author: 'Andy Lovatt',
-      text: 'Because we share the same goals, the same ethos and now many of the same personnel, it made sense to bring our two organisations together. SENDCode has become a supported digital agency, doing paid work for clients and working with DISC graduates to deliver it. We are going to be better together.',
-      tags: ['digital training', 'DISC', 'SENDCode'],
-      image: '/images/blog/digital-advantage-sendcode-disc.jpeg',
-      slug: 'digital-advantage-sendcode-disc',
-      categories: ['DISC College', 'News'],
-    },
-    {
-      title: 'Your DNA – Empowering SEND Students Through Digital Storytelling',
-      date: 'Wednesday, 30 July 2025',
-      author: 'Ezra Rushen',
-      text: "Your Digital News Agency, or Your DNA for short, is Digital Advantage's outreach programme. Your DNA goes into schools and colleges across the North West, delivering an intensive and incredibly valuable digital work experience programme.",
-      tags: ['digital careers', 'Podcasts', 'SEND'],
-      image: '/images/blog/Celebration-event-County-Hall-2025-2-460x260_c.webp',
-      slug: 'your-dna',
-      categories: ['Careers', 'News'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/your-dna/',
-    },
-    {
-      title: 'Echoes of the Caribbean – Preserving the Past, Empowering the Future',
-      date: 'Wednesday, 30 July 2025',
-      author: 'Ezra Rushen',
-      text: "We're delighted to announce the release of the fourth captivating episode of our podcast, Echoes of the Caribbean. A vibrant journey through the stories and experiences of the Windrush Generation.",
-      tags: ['digital careers', 'Podcasts', 'SEND'],
-      image: '/images/blog/Caribean02-1-scaled-460x260_c.jpg',
-      slug: 'echoes-of-the-caribbean',
-      categories: ['Careers', 'News'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/echoes-of-the-caribbean-2/',
-    },
-    {
-      title: 'Celebrating a decade of outreach programmes in Lancashire.',
-      date: 'Monday, 30 September 2024',
-      author: 'Ezra Rushen',
-      text: 'Digital Advantage is delighted to announce that once again they have secured funding from our long-term partners at Future U and Lancashire County Council to run outreach activities at schools and colleges across the county, in the academic year 2024/25. This long-standing collaboration started in 2014; over that time more than a thousand students have',
-      tags: ['careers', 'digital careers', 'Digital Training', 'inclusivity', 'neurodiverse', 'SEND'],
-      image: '/images/blog/john-thompson-460x260_c.png',
-      slug: 'celebrating-a-decade-of-outreach-programmes-in-lancashire',
-      categories: ['News', 'Outreach'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/celebrating-a-decade-of-outreach-programmes-in-lancashire/',
-    },
-    {
-      title: 'Digital Skills Partners for Schools and Colleges',
-      date: 'Wednesday, 19 June 2024',
-      author: 'Ezra Rushen',
-      text: 'For 7 years now we have been running unique digital skills programmes with schools from across the region, and they are still a fantastic way of helping young people equip themselves for life in the 21st century and for schools to work with industry experts to inspire the next generation of digital makers. This year’s',
-      tags: ['careers', 'digital careers', 'Digital Training', 'inclusivity', 'neurodiverse', 'SEND'],
-      image: '/images/blog/Screenshot-2024-06-13-at-14.26.45-2-460x260_c.png',
-      slug: 'digital-skills-partners-for-schools-and-colleges',
-      categories: ['Careers', 'Education'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/digital-skills-partners-for-schools-and-colleges/',
-    },
-    {
-      title: 'Discovering Social Media Marketing: A Day with Ben Simpson',
-      date: 'Friday, 15 March 2024',
-      author: 'Ezra Rushen',
-      text: 'On the 8th of February, DISC was delighted to host a special one-day workshop on Social Media Marketing, led by the talented Ben Simpson. Ben, who serves as a Governor of DISC, is not only a freelance social media manager and content creator but also a film-maker with a rich background in digital media. The',
-      tags: ['careers', 'digital careers', 'Digital Training', 'inclusivity', 'neurodiverse', 'SEND'],
-      image: '/images/blog/IMG_6192-scaled-460x260_c.jpg',
-      slug: 'discovering-social-media-marketing-a-day-with-ben-simpson',
-      categories: ['Workshops', 'DISC'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/discovering-social-media-marketing-a-day-with-ben-simpson/',
-    },
-    {
-      title: 'Meetings that Make a Difference',
-      date: 'Tuesday, 23 January 2024',
-      author: 'Andy Lovatt',
-      text: 'Towards the back end of last year we had a great meeting with James Inman and his team at Inclusive Jobs. Great meetings are rare and the butt of many negative quotes and jokes. It’s easy to arrange a meeting but much harder to make things happen afterwards. I am not a fan of the',
-      tags: ['careers', 'digital careers', 'Digital Training', 'inclusivity', 'neurodiverse', 'SEND'],
-      image: '/images/blog/inclusiveJobs-460x260_c.png',
-      slug: 'meetings-that-make-a-difference',
-      categories: ['Partnerships'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/meetings-that-make-a-difference/',
-    },
-    {
-      title: 'Dylan Apprenticeship Story',
-      date: 'Wednesday, 30 November 2022',
-      author: 'Ezra Rushen',
-      text: 'Dylan originally joined the Digital Advantage as part of Digital Inc. internship in 2021. The course was transformational for him, building his digital skills, along with confidence and timekeeping. An asset to any company, Digital Advantage was keen to keep hold of Dylan and were delighted that the Co-op stepped forward to partially fund his',
-      tags: ['careers', 'digital careers', 'digital inc', 'SEND'],
-      image: '/images/blog/dylan-460x260_c.png',
-      slug: 'dylan-apprenticeship-story',
-      categories: ['Case Studies', 'Apprenticeships'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/careers/dylan-apprenticeship-story/',
-    },
-    {
-      title: 'Launch of DISC',
-      date: 'Wednesday, 30 November 2022',
-      author: 'Ezra Rushen',
-      text: 'Digital Advantage is proud to announce that DISC, the Digital Independent Specialist College in Manchester, has celebrated completing it’s first half term by welcoming ten new interns. They started their exciting journey in September, completing a four week induction, experimenting with digital photography, video, storyboarding, animation, graphics, scriptwriting, UX design, podcasting and web design. Be sure',
-      tags: ['careers', 'digital careers', 'SEND'],
-      image: '/images/blog/DISC-logo-with-title-2-460x260_c.png',
-      slug: 'launch-of-disc',
-      categories: ['DISC College', 'News'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/news/launch-of-disc/',
-    },
-    {
-      title: 'Pupils with SEND learn skills for digital careers',
-      date: 'Thursday, 16 September 2021',
-      author: 'Ezra Rushen',
-      text: 'We have a case study featured in this months issue of Children & Young People Now. It looks at our Digital Inc. Agency that offered digital supported internships to young people with SEND. It charts the progress of Beck, one of our interns, who we first met at one of our Pop-Up Digital Agency deliveries,',
-      tags: ['careers', 'digital careers', 'digital inc', 'SEND'],
-      image: '/images/blog/WP_Digital_Advantage_SEND_140219_04-scaled-460x260_c.jpg',
-      slug: 'pupils-with-send-learn-skills-for-digital-careers',
-      categories: ['SEND', 'Case Studies'],
-      externalUrl: 'https://www.digitaladvantage.org.uk/careers/pupils-with-send-learn-skills-for-digital-careers-2/',
-    },
-  ];
-
-  // Merge Sanity posts at the top, followed by authentic posts
-  const allPosts = [...sanityPosts, ...authenticPosts.filter((ap) => !sanityPosts.some((sp) => sp.slug === ap.slug))];
+  // 3. Every card on this page comes from Sanity - no hard-coded posts alongside it
+  const allPosts = sanityPosts;
 
   return (
     <div className="min-h-screen flex flex-col font-geomanist bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
