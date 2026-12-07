@@ -54,12 +54,7 @@ export default async function BlogPage() {
       sanityPosts = rawSanity.map((p: any) => ({
         title: p.title || 'Untitled Post',
         date: p.publishedAt
-          ? new Date(p.publishedAt).toLocaleDateString('en-GB', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })
+          ? String(p.publishedAt).slice(0, 10)
           : 'Recent Post',
         author: p.author || 'Digital Advantage',
         text: p.excerpt || 'Read this newly published story directly from our Sanity content management system.',

@@ -102,7 +102,33 @@ export const postContentType = defineType({
       },
     }),
 
-    // 3. Две картинки рядом, без текста
+    // 3. Только картинка
+    defineArrayMember({
+      name: 'imageOnly',
+      title: 'Image only',
+      type: 'object',
+      icon: ImageIcon,
+      fields: [
+        defineField({
+          name: 'image',
+          title: 'Image',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({name: 'alt', title: 'Alternative text', type: 'string'}),
+            defineField({name: 'caption', title: 'Caption (optional)', type: 'string'}),
+          ],
+        }),
+      ],
+      preview: {
+        select: {media: 'image'},
+        prepare({media}) {
+          return {title: 'Image only', media}
+        },
+      },
+    }),
+
+    // 4. Две картинки рядом, без текста
     defineArrayMember({
       name: 'imagePair',
       title: 'Two images side by side',
