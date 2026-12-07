@@ -89,6 +89,43 @@ const richTextComponents = {
       <SanityFigure value={value} className="my-6" imgClassName="w-full h-auto" />
     ),
   },
+  block: {
+    // Text alignment set in the editor (left / center / right) wins; otherwise inherit.
+    normal: ({ children, value }: any) => (
+      <p className={alignClass(value)}>{children}</p>
+    ),
+    h1: ({ children, value }: any) => (
+      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 ${alignClass(value)}`}>
+        {children}
+      </h2>
+    ),
+    h2: ({ children, value }: any) => (
+      <h2 className={`font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3 ${alignClass(value)}`}>
+        {children}
+      </h2>
+    ),
+    h3: ({ children, value }: any) => (
+      <h3 className={`font-geomanist text-xl font-black text-slate-900 dark:text-white mb-2 ${alignClass(value)}`}>
+        {children}
+      </h3>
+    ),
+    h4: ({ children, value }: any) => (
+      <h4 className={`font-geomanist text-lg font-black text-slate-900 dark:text-white mb-2 ${alignClass(value)}`}>
+        {children}
+      </h4>
+    ),
+    blockquote: ({ children, value }: any) => (
+      <blockquote
+        className={`border-l-4 border-[#31E523] pl-4 sm:pl-6 my-6 italic text-slate-600 dark:text-slate-300 ${alignClass(value)}`}
+      >
+        {children}
+      </blockquote>
+    ),
+  },
+  list: {
+    bullet: ({ children }: any) => <ul className="list-disc pl-6 space-y-2">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-6 space-y-2">{children}</ol>,
+  },
   marks: {
     link: ({ value, children }: any) => (
       <a
@@ -102,6 +139,19 @@ const richTextComponents = {
     ),
   },
 };
+
+/** Map the block style chosen in the editor to a CSS text-alignment class. */
+function alignClass(value: any) {
+  const style = value?.style;
+  return style === 'center' ? 'text-center' : style === 'right' ? 'text-right' : '';
+}
+
+/** Alignment chosen in the editor (style left/center/right), read from the first paragraph. */
+function blockAlign(value: any) {
+  const first = (value?.content || []).find((b: any) => b?._type === 'block');
+  const style = first?.style;
+  return style === 'center' ? 'text-center' : style === 'right' ? 'text-right' : '';
+}
 
 /**
  * Renders the CMS "Article Blocks" array top to bottom:
@@ -117,7 +167,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
     // 1. Text only
     if (block._type === 'textSection') {
       return [
-        <div key={key} className="clear-both py-2">
+        <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
           {block.heading && (
             <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
               {block.heading}
@@ -137,7 +187,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
       const onRight = block.imagePosition === 'right';
       const portrait = dimsOf(block.image)?.portrait === true;
       return [
-        <div key={key} className="clear-both py-2">
+        <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
           {block.image && (
             <SanityFigure
               value={block.image}
@@ -204,10 +254,9 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
         </div>
       ];
     }
-
     // Fallback: any other block that carries heading/text
     return [
-      <div key={key} className="clear-both py-2">
+      <div key={key} className={`clear-both py-2 ${blockAlign(block)}`}>
         {block.heading && (
           <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
             {block.heading}

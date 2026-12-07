@@ -89,6 +89,23 @@ export const postContentType = defineType({
           type: 'array',
           of: [defineArrayMember({type: 'block'})],
         }),
+        // Общий выравниваемый текст (для тех, кто пишет без rich text)
+        defineField({
+          name: 'alignment',
+          title: 'Text alignment',
+          type: 'string',
+          description: 'Left (default), centered or right — applies to this text block',
+          initialValue: 'left',
+          options: {
+            list: [
+              {title: 'Left', value: 'left'},
+              {title: 'Center', value: 'center'},
+              {title: 'Right', value: 'right'},
+            ],
+            layout: 'radio',
+            direction: 'horizontal',
+          },
+        }),
       ],
       preview: {
         select: {media: 'image', heading: 'heading', pos: 'imagePosition'},
@@ -186,7 +203,8 @@ export const postContentType = defineType({
         prepare({content}) {
           const first = (content || []).find((b: any) => b._type === 'block')
           const plain = first ? (first.children || []).map((c: any) => c.text).join('') : ''
-          return {title: plain.slice(0, 60) || 'Rich text', subtitle: 'Rich text'}
+          const align = ['left', 'center', 'right'].includes(first?.style) ? first.style : 'left'
+          return {title: plain.slice(0, 60) || 'Rich text', subtitle: `Rich text · ${align}`}
         },
       },
     }),

@@ -50,10 +50,25 @@ export const postType = defineType({
       of: [defineArrayMember({type: 'reference', to: {type: 'category'}})],
     }),
     defineField({
+      name: 'order',
+      title: 'Order on the blog page',
+      type: 'number',
+      description:
+        'Lower numbers come first (1 = top). Leave empty to keep the post after all numbered ones. Posts with the same number are sorted by date.',
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
       name: 'publishedAt',
       title: 'Published Date',
       type: 'datetime',
       initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'dateLabel',
+      title: 'Date shown on the site (overrides Published Date when filled)',
+      type: 'string',
+      description:
+        'Optional. Shown exactly as typed, e.g. "Wednesday, 30 July 2025". Leave empty to use the Published Date.',
     }),
     defineField({
       name: 'excerpt',

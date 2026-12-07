@@ -27,7 +27,7 @@ export default async function BlogPage() {
   // 2. Fetch posts from Sanity if any exist
   let sanityPosts: BlogPost[] = [];
   try {
-    const rawSanity = await client.fetch(`*[_type == "post"] | order(_createdAt asc) {
+    const rawSanity = await client.fetch(`*[_type == "post"] | order(coalesce(order, 9999) asc, _createdAt asc) {
       _id,
       title,
       "slug": slug.current,
