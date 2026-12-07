@@ -38,6 +38,30 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * Brand greens: --brand-green is the exact hue from the logo / isometric pattern (#31E523),
+ * --brand-green-dark is its deep counterpart. Every green-* class in the app is remapped here,
+ * so the whole site (header, footer, body, blog) uses these two values only.
+ */
+@theme {
+  --color-green-50: #effced;
+  --color-green-100: #d8f8d1;
+  --color-green-200: #b2f0a6;
+  --color-green-300: #86e576;
+  --color-green-400: #31e523;
+  --color-green-500: #24c01a;
+  --color-green-600: #1a9e13;
+  --color-green-700: #15891c;
+  --color-green-800: #12701b;
+  --color-green-900: #105a19;
+  --color-green-950: #052e0c;
+}
+
+/* Разовый Tailwind-класс, чтобы страницы могли явно включить Geomanist */
+@utility font-geomanist {
+  font-family: "Geomanist", system-ui, sans-serif;
+}
+
 /* Base: all body text uses Geomanist Regular */
 body {
   background: #ffffff;

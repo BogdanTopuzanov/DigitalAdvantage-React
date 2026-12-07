@@ -211,7 +211,7 @@ export default async function BlogPage() {
   const allPosts = [...sanityPosts, ...authenticPosts.filter((ap) => !sanityPosts.some((sp) => sp.slug === ap.slug))];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-screen flex flex-col font-geomanist bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
       {/* Skip link */}
       <a
         href="#blog-main"

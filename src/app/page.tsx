@@ -23,7 +23,7 @@ export default async function Home() {
   }`);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-screen flex flex-col font-geomanist bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
       {/* Skip to main content link for Accessibility */}
       <a
         href="#main-content"
@@ -75,7 +75,7 @@ export default async function Home() {
                 Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
               </p>
             </div>
-            <div className="relative w-full shrink-0 pointer-events-none -mt-24 sm:-mt-32 lg:-mt-40" aria-hidden="true">
+            <div className="relative w-full shrink-0 pointer-events-none -mt-20 sm:-mt-28 lg:-mt-36" aria-hidden="true">
               {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"

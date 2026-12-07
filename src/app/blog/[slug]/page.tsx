@@ -8,6 +8,80 @@ import Footer from '@/components/Footer';
 export const revalidate = 0;
 
 /**
+ * Portable Text components — without these, images and links inside any
+ * rich text field render as nothing (Sanity sends the value, the renderer skips it).
+ */
+function imageUrlOf(value: any) {
+  if (!value) return null;
+  if (typeof value === 'string') return value;
+  return (
+    value.asset?.url ||
+    (value.asset?._ref
+      ? `https://cdn.sanity.io/images/${(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '')}/${(process.env.NEXT_PUBLIC_SANITY_DATASET || 'production')}/${value.asset._ref.replace('image-', '').replace('-', '.')}`
+      : null)
+  );
+}
+
+const portalComponents = {
+  types: {
+    image: ({ value }: any) => {
+      const url = imageUrlOf(value);
+      if (!url) return null;
+      return (
+        <figure className="my-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={url}
+            alt={value.alt || ''}
+            className="w-full h-auto rounded-lg bg-slate-100 dark:bg-slate-800"
+          />
+          {value.caption && (
+            <figcaption className="mt-2 text-sm text-black dark:text-white font-medium">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
+      );
+    },
+    imagePair: ({ value }: any) => {
+      const left = imageUrlOf(value?.left);
+      const right = imageUrlOf(value?.right);
+      if (!left && !right) return null;
+      return (
+        <div className="my-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          {left && (
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={left} alt={value.left?.alt || ''} className="w-full h-full object-cover rounded-lg bg-slate-100 dark:bg-slate-800" />
+              {value.left?.caption && <figcaption className="mt-2 text-sm text-black dark:text-white font-medium">{value.left.caption}</figcaption>}
+            </figure>
+          )}
+          {right && (
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={right} alt={value.right?.alt || ''} className="w-full h-full object-cover rounded-lg bg-slate-100 dark:bg-slate-800" />
+              {value.right?.caption && <figcaption className="mt-2 text-sm text-black dark:text-white font-medium">{value.right.caption}</figcaption>}
+            </figure>
+          )}
+        </div>
+      );
+    },
+  },
+  marks: {
+    link: ({ value, children }: any) => (
+      <a
+        href={value?.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-bold text-green-700 dark:text-green-400 hover:underline"
+      >
+        {children}
+      </a>
+    ),
+  },
+};
+
+/**
  * Renders the CMS "Article Blocks" array: text-only sections and image + text sections
  * (image left or right). Text that is longer than the image flows under it (CSS float).
  */
@@ -18,7 +92,7 @@ function renderBlocks(blocks: any[]) {
     if (block._type === 'richtext') {
       return (
         <div key={key} className="not-prose space-y-6">
-          <PortableText value={block.content || []} />
+          <PortableText value={block.content || []} components={portalComponents} />
         </div>
       );
     }
@@ -53,7 +127,7 @@ function renderBlocks(blocks: any[]) {
           )}
           {(block.text || block.content) && (
             <div className="text-lg leading-relaxed text-slate-700 dark:text-slate-300 space-y-4">
-              <PortableText value={block.text || block.content} />
+              <PortableText value={block.text || block.content} components={portalComponents} />
             </div>
           )}
           {/* Clear only when the following block is also media — keeps wrap working per block */}
@@ -72,7 +146,7 @@ function renderBlocks(blocks: any[]) {
         )}
         {block.text && (
           <div className="text-lg leading-relaxed text-slate-700 dark:text-slate-300 space-y-4">
-            <PortableText value={block.text} />
+            <PortableText value={block.text} components={portalComponents} />
           </div>
         )}
       </div>
@@ -111,7 +185,9 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           content,
           "imageUrl": image.asset->url,
           "imageAlt": image.alt,
-          "imageCaption": image.caption
+          "imageCaption": image.caption,
+          left{ "url": asset->url, "alt": alt, "caption": caption },
+          right{ "url": asset->url, "alt": alt, "caption": caption }
         }
       }`,
       { slug }
@@ -307,7 +383,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-screen flex flex-col font-geomanist bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
       <main className="flex-grow py-12 sm:py-16">
@@ -346,17 +422,29 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </div>
           </header>
 
-          {/* Featured Image */}
-          {(article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl) && (
-            <div className="mb-8 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl}
-                alt={article.title}
-                className="w-full h-auto object-cover max-h-[250px]"
-              />
-            </div>
-          )}
+          {/* Featured Image + Short Excerpt side by side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 mb-8 items-start">
+            {(article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl) && (
+              <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={article.imageUrl || article.image || fallbackArticles[slug]?.imageUrl}
+                  alt={article.title}
+                  className="w-full h-full object-cover max-h-[320px]"
+                />
+              </div>
+            )}
+            {(article.excerpt || article.shortExcerpt) && (
+              <div className="border-l-2 border-green-600 dark:border-green-400 pl-5">
+                <p className="text-xs font-black uppercase tracking-widest text-green-700 dark:text-green-400 mb-2">
+                  Short Excerpt
+                </p>
+                <p className="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                  {article.excerpt || article.shortExcerpt}
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* Article Body */}
           <div className="bg-white dark:bg-slate-900 transition-colors">
@@ -364,7 +452,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
               {article.content && Array.isArray(article.content) && article.content.length > 0 ? (
                 renderBlocks(article.content)
               ) : article.body ? (
-                <PortableText value={article.body} />
+                <PortableText value={article.body} components={portalComponents} />
               ) : (
                 article.contentText?.map((para: string, i: number) => (
                   <p key={i} className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">

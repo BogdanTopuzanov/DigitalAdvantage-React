@@ -102,10 +102,50 @@ export const postContentType = defineType({
       },
     }),
 
-    // 3. Старый «Rich text» (headings/lists/quote) — чтобы старые статьи не сломались
+    // 3. Две картинки рядом, без текста
+    defineArrayMember({
+      name: 'imagePair',
+      title: 'Two images side by side',
+      type: 'object',
+      icon: ImageIcon,
+      fields: [
+        defineField({
+          name: 'left',
+          title: 'Left image',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({name: 'alt', title: 'Alternative text', type: 'string'}),
+            defineField({name: 'caption', title: 'Caption (optional)', type: 'string'}),
+          ],
+        }),
+        defineField({
+          name: 'right',
+          title: 'Right image',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({name: 'alt', title: 'Alternative text', type: 'string'}),
+            defineField({name: 'caption', title: 'Caption (optional)', type: 'string'}),
+          ],
+        }),
+      ],
+      preview: {
+        select: {left: 'left', right: 'right'},
+        prepare({left, right}) {
+          return {
+            title: 'Two images side by side',
+            subtitle: [left?.caption, right?.caption].filter(Boolean).join(' · ') || 'Side by side',
+            media: left || right,
+          }
+        },
+      },
+    }),
+
+    // 4. Старый «Rich text» (headings/lists/quote/images) — чтобы старые статьи не сломались
     defineArrayMember({
       name: 'richtext',
-      title: 'Rich text (headings, lists, quotes)',
+      title: 'Rich text (headings, lists, quotes, images)',
       type: 'object',
       icon: BlockContentIcon,
       fields: [
