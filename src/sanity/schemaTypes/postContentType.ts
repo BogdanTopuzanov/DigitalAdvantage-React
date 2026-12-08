@@ -13,12 +13,16 @@ export const postContentType = defineType({
   title: 'Article Blocks',
   type: 'array',
   of: [
-    // 1. Только текст
+    // Intro: the first "Text only" block is the lead paragraph.
+    // It is also what the /blog listing uses (first 200 characters).
     defineArrayMember({
       name: 'textSection',
       title: 'Text only',
       type: 'object',
       icon: TextIcon,
+      initialValue: {
+        alignment: 'left',
+      },
       fields: [
         defineField({
           name: 'heading',
@@ -58,6 +62,38 @@ export const postContentType = defineType({
           return {
             title: title || plain.slice(0, 60) || 'Text block',
             subtitle: `Text only · ${alignment || 'left'}`,
+          }
+        },
+      },
+    }),
+
+    // Lead paragraph: must stay the very first block of every article.
+    // The /blog listing pulls its preview from this block (first 200 characters).
+    defineArrayMember({
+      name: 'intro',
+      title: 'Intro paragraph (200 characters shown on the Blog page)',
+      type: 'object',
+      icon: TextIcon,
+      fields: [
+        defineField({
+          name: 'text',
+          title: 'Intro text',
+          type: 'array',
+          of: [defineArrayMember({type: 'block'})],
+          validation: (Rule) => Rule.required().min(1),
+          description:
+            'The opening paragraph. The Blog listing shows its first 200 characters.',
+        }),
+      ],
+      preview: {
+        select: {text: 'text'},
+        prepare({text}) {
+          const plain = (text || [])
+            .map((b: any) => (b.children || []).map((c: any) => c.text).join(''))
+            .join(' ')
+          return {
+            title: plain.slice(0, 60) || 'Intro paragraph',
+            subtitle: 'Intro · 200 chars on /blog',
           }
         },
       },

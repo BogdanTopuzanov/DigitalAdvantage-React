@@ -24,14 +24,43 @@ export default async function BlogPage() {
   const headerSettings = await client.fetch('coalesce(*[_type == "headerSettings"][0], *[_type == "siteSettings"][0])');
   const footerSettings = await client.fetch('coalesce(*[_type == "footerSettings"][0], *[_type == "siteSettings"][0])');
 
-  // Excerpts on the listing are capped at 200 characters, cut on a word boundary.
-  // The post page itself always shows the full excerpt.
+  // Preview text on the listing: first 200 characters of the article's own text,
+  // cut on a word boundary. Reads the intro block, then falls back
+  // to the first text block / legacy body.
   const trimExcerpt = (raw?: string, max = 200) => {
     const t = String(raw || '').replace(/\s+/g, ' ').trim();
     if (t.length <= max) return t;
     const cut = t.slice(0, max);
     const at = cut.lastIndexOf(' ');
     return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-]+$/, '')}...`;
+  };
+
+  const blocksToPlain = (blocks: any[]): string =>
+    (blocks || [])
+      .filter((b: any) => b && b.children)
+      .map((b: any) => (b.children || []).map((c: any) => c.text || '').join(''))
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const previewFromContent = (content: any[]): string => {
+    const list = content || [];
+    const intro = list.find((b: any) => b && b._type === 'intro');
+    const fromIntro = blocksToPlain(intro?.text);
+    if (fromIntro) return fromIntro;
+
+    for (const b of list) {
+      if (!b) continue;
+      if (b._type === 'textSection') {
+        const t = blocksToPlain(b.text);
+        if (t) return t;
+      }
+      if (b._type === 'richtext') {
+        const t = blocksToPlain(b.content);
+        if (t) return t;
+      }
+    }
+    return '';
   };
 
   // 2. Fetch posts from Sanity if any exist
@@ -46,7 +75,12 @@ export default async function BlogPage() {
       dateLabel,
       "author": author->name,
       "categories": categories[]->title,
-      excerpt
+      content[]{
+        _type,
+        text,
+        content
+      },
+      body
     }`);
 
     if (rawSanity && rawSanity.length > 0) {
@@ -63,7 +97,9 @@ export default async function BlogPage() {
               })
             : 'Recent Post',
         author: p.author || 'Digital Advantage',
-        text: trimExcerpt(p.excerpt) || 'Read this newly published story directly from our Sanity content management system.',
+        text:
+          trimExcerpt(previewFromContent(p.content) || blocksToPlain(p.body)) ||
+          'Read this newly published story directly from our Sanity content management system.',
         tags: p.categories || ['News', 'Digital Advantage'],
         image: p.image || '',
         slug: p.slug || 'post',

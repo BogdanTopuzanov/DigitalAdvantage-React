@@ -186,6 +186,17 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
   return blocks.flatMap((block, index) => {
     const key = `${block._key || 'blk'}-${index}`;
 
+    // 0. Intro paragraph — lead text of the article (source for the /blog preview)
+    if (block._type === 'intro') {
+      return [
+        <div key={key} className="clear-both py-2">
+          <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
+            {renderInlineBlocks(block.text)}
+          </div>
+        </div>
+      ];
+    }
+
     // 1. Text only
     if (block._type === 'textSection') {
       const align = blockAlignClass(block.alignment);
@@ -335,7 +346,6 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           "w": asset->metadata.dimensions.width,
           "h": asset->metadata.dimensions.height
         },
-        excerpt,
         publishedAt,
         dateLabel,
         "authorName": author->name,
@@ -437,29 +447,17 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </div>
           </header>
 
-          {/* Featured Image + Short Excerpt side by side (50/50) */}
-          {(article.imageUrl || article.image || article.excerpt) && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 mb-10 items-start">
-              {(article.imageUrl || article.image) && (
-                <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={article.imageUrl || article.image}
-                    alt={article.title}
-                    className="w-full h-auto object-cover"
-                  />
-                </div>
-              )}
-              {article.excerpt && (
-                <div className="border-l-2 border-green-600 dark:border-green-400 pl-5 py-1">
-                  <p className="text-xs font-black uppercase tracking-widest text-green-700 dark:text-green-400 mb-2">
-                    Short Excerpt
-                  </p>
-                  <p className="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-line">
-                    {article.excerpt}
-                  </p>
-                </div>
-              )}
+          {/* Featured Image */}
+          {(article.imageUrl || article.image) && (
+            <div className="max-w-3xl mb-10">
+              <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={article.imageUrl || article.image}
+                  alt={article.title}
+                  className="w-full h-auto object-cover"
+                />
+              </div>
             </div>
           )}
 

@@ -72,10 +72,13 @@ export const postType = defineType({
     }),
     defineField({
       name: 'excerpt',
-      title: 'Short Excerpt (Displayed on the Blog Listing Page)',
+      title: 'Short Excerpt (legacy — not used on the Blog Listing Page any more)',
       type: 'text',
       rows: 3,
-      description: 'The short preview text shown on the main /blog list',
+      readOnly: true,
+      hidden: true,
+      description:
+        'Deprecated. The /blog listing now shows the first 200 characters of the article text automatically.',
     }),
     defineField({
       name: 'content',
