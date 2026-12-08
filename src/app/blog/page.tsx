@@ -158,7 +158,6 @@ export default async function BlogPage() {
                           className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
                         >
                           Read more
-                          <span aria-hidden="true">→</span>
                         </Link>
 
                         <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
