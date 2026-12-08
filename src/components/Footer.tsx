@@ -64,8 +64,17 @@ export default function Footer({ settings }: FooterProps) {
   const isDeadPdf = (url?: string) =>
     !!url && /\.pdf($|\?)/i.test(url) && !url.startsWith('/') && url !== SAFEGUARDING_PDF;
 
-  // 3. Contact column — hidden by default, only CMS-provided entries render
-  const defaultContact: FooterItem[] = [];
+  // Contact column: CMS entries, otherwise the standard fallback block
+  const defaultContact: FooterItem[] = [
+    { text: 'hello@digitaladvantage.org.uk', url: 'mailto:hello@digitaladvantage.org.uk', isLink: true },
+    { text: 'Holyoake House, Hanover Street', isLink: false },
+    { text: 'Manchester, M4 4AH', isLink: false },
+    {
+      text: settings?.phoneNumber || '(0161) 410 2040',
+      url: `tel:${(settings?.phoneNumber || '01614102040').replace(/[^0-9+]/g, '')}`,
+      isLink: true
+    },
+  ];
 
   const quickLinksRaw = (settings?.footerQuickLinks && settings.footerQuickLinks.length > 0) 
     ? settings.footerQuickLinks 
@@ -233,7 +242,6 @@ export default function Footer({ settings }: FooterProps) {
           <div className="flex gap-6">
             <a href="https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors">Privacy Policy</a>
             <span aria-disabled="true" className="text-white dark:text-slate-900 font-medium select-none">Accessibility</span>
-            <span className="text-white dark:text-slate-900 font-medium">Contact</span>
           </div>
         </div>
       </div>
