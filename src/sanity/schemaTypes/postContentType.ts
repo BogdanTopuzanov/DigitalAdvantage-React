@@ -32,14 +32,33 @@ export const postContentType = defineType({
           type: 'array',
           of: [defineArrayMember({type: 'block'})],
         }),
+        defineField({
+          name: 'alignment',
+          title: 'Text alignment',
+          type: 'string',
+          description: 'Left (default), centered or right — applies to this block',
+          initialValue: 'left',
+          options: {
+            list: [
+              {title: 'Left', value: 'left'},
+              {title: 'Center', value: 'center'},
+              {title: 'Right', value: 'right'},
+            ],
+            layout: 'radio',
+            direction: 'horizontal',
+          },
+        }),
       ],
       preview: {
-        select: {title: 'heading', text: 'text'},
-        prepare({title, text}) {
+        select: {title: 'heading', text: 'text', alignment: 'alignment'},
+        prepare({title, text, alignment}) {
           const plain = (text || [])
             .map((b: any) => (b.children || []).map((c: any) => c.text).join(''))
             .join(' ')
-          return {title: title || plain.slice(0, 60) || 'Text block', subtitle: 'Text only'}
+          return {
+            title: title || plain.slice(0, 60) || 'Text block',
+            subtitle: `Text only · ${alignment || 'left'}`,
+          }
         },
       },
     }),
@@ -89,12 +108,11 @@ export const postContentType = defineType({
           type: 'array',
           of: [defineArrayMember({type: 'block'})],
         }),
-        // Общий выравниваемый текст (для тех, кто пишет без rich text)
         defineField({
           name: 'alignment',
           title: 'Text alignment',
           type: 'string',
-          description: 'Left (default), centered or right — applies to this text block',
+          description: 'Left (default), centered or right — applies to this block',
           initialValue: 'left',
           options: {
             list: [
@@ -108,11 +126,11 @@ export const postContentType = defineType({
         }),
       ],
       preview: {
-        select: {media: 'image', heading: 'heading', pos: 'imagePosition'},
-        prepare({media, heading, pos}) {
+        select: {media: 'image', heading: 'heading', pos: 'imagePosition', alignment: 'alignment'},
+        prepare({media, heading, pos, alignment}) {
           return {
             title: heading || 'Image + text',
-            subtitle: `Image ${pos === 'right' ? 'on the right' : 'on the left'}`,
+            subtitle: `Image ${pos === 'right' ? 'on the right' : 'on the left'} · ${alignment || 'left'}`,
             media,
           }
         },

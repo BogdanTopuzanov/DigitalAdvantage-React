@@ -162,6 +162,13 @@ function renderInlineBlocks(blocks: any[]) {
   });
 }
 
+/** Alignment picked on a whole block (Text only / Image + text). */
+function blockAlignClass(value?: string) {
+  if (value === 'center') return 'text-center';
+  if (value === 'right') return 'text-right';
+  return '';
+}
+
 /** Map an alignment value ("left" | "center" | "right") to a CSS class. */
 function alignClass(value: any) {
   const v = typeof value === 'string' ? value : value?.style;
@@ -181,15 +188,16 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
 
     // 1. Text only
     if (block._type === 'textSection') {
+      const align = blockAlignClass(block.alignment);
       return [
-        <div key={key} className="clear-both py-2">
+        <div key={key} className={`clear-both py-2 ${align}`}>
           {block.heading && (
             <h2 className="font-geomanist text-2xl font-black text-slate-900 dark:text-white mb-3">
               {block.heading}
             </h2>
           )}
           {block.text && (
-            <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
+            <div className={`text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3 ${align}`}>
               {renderInlineBlocks(block.text)}
             </div>
           )}
@@ -201,8 +209,9 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
     if (block._type === 'mediaSection') {
       const onRight = block.imagePosition === 'right';
       const portrait = dimsOf(block.image)?.portrait === true;
+      const align = blockAlignClass(block.alignment);
       return [
-        <div key={key} className="clear-both py-2">
+        <div key={key} className={`clear-both py-2 ${align}`}>
           {block.image && (
             <SanityFigure
               value={block.image}
@@ -223,7 +232,7 @@ function renderBlocks(blocks: any[], featuredImage?: any) {
             </h2>
           )}
           {block.text && (
-            <div className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
+            <div className={`text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-3 ${align}`}>
               {renderInlineBlocks(block.text)}
             </div>
           )}
@@ -336,6 +345,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         content[]{
           _type,
           _key,
+          alignment,
           imagePosition,
           heading,
           text,
