@@ -24,6 +24,16 @@ export default async function BlogPage() {
   const headerSettings = await client.fetch('coalesce(*[_type == "headerSettings"][0], *[_type == "siteSettings"][0])');
   const footerSettings = await client.fetch('coalesce(*[_type == "footerSettings"][0], *[_type == "siteSettings"][0])');
 
+  // Excerpts on the listing are capped at 200 characters, cut on a word boundary.
+  // The post page itself always shows the full excerpt.
+  const trimExcerpt = (raw?: string, max = 200) => {
+    const t = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    const at = cut.lastIndexOf(' ');
+    return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-]+$/, '')}...`;
+  };
+
   // 2. Fetch posts from Sanity if any exist
   let sanityPosts: BlogPost[] = [];
   try {
@@ -53,7 +63,7 @@ export default async function BlogPage() {
               })
             : 'Recent Post',
         author: p.author || 'Digital Advantage',
-        text: p.excerpt || 'Read this newly published story directly from our Sanity content management system.',
+        text: trimExcerpt(p.excerpt) || 'Read this newly published story directly from our Sanity content management system.',
         tags: p.categories || ['News', 'Digital Advantage'],
         image: p.image || '',
         slug: p.slug || 'post',
@@ -81,28 +91,6 @@ export default async function BlogPage() {
       {/* Header with active BLOG indicator */}
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
-      {/* Page Title Banner */}
-      <div className="bg-white dark:bg-slate-900 py-10 transition-colors">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-black font-geomanist text-slate-900 dark:text-white tracking-normal">
-                Blog
-              </h1>
-              <p className="mt-2 text-slate-500 dark:text-slate-400 font-medium text-sm">
-                Stories, updates, and podcasts from Digital Advantage and DISC
-              </p>
-            </div>
-            
-            {/* Breadcrumb indicator */}
-            <div className="text-xs font-semibold text-slate-400">
-              <Link href="/" className="hover:text-green-600 dark:hover:text-green-400 transition-colors">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-slate-800 dark:text-slate-200">Blog</span>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
