@@ -21,7 +21,7 @@ interface FooterProps {
 export default function Footer({ settings }: FooterProps) {
   // Routes that do not exist yet — shown as normal text that does nothing when clicked
   // ('/disc' is intentionally NOT here: it is remapped to the real DISC site below)
-  const noopRoutes = new Set(['/accessibility', '/contact-us', '/popup', '/pop-up']);
+  const noopRoutes = new Set(['/contact-us', '/popup', '/pop-up']);
 
   // The Videos page does not exist; it must always point at the Vimeo showcase.
   const VIMEO_SHOWCASE = 'https://vimeo.com/showcase/10827110?share=copy&fl=sm&fe=fs';
@@ -241,7 +241,7 @@ export default function Footer({ settings }: FooterProps) {
           <p>© {new Date().getFullYear()} Digital Advantage. All rights reserved.</p>
           <div className="flex gap-6">
             <a href="https://disc.ac.uk/wp-content/uploads/2026/10/DISC-Safeguarding-Policy-September-2026-v3.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors">Privacy Policy</a>
-            <span aria-disabled="true" className="text-white dark:text-slate-900 font-medium select-none">Accessibility</span>
+            <Link href="/accessibility" className="hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors">Accessibility</Link>
           </div>
         </div>
       </div>

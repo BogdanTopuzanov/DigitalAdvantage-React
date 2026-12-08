@@ -16,7 +16,7 @@ export const headerSettingsType = defineType({
       name: 'email',
       title: 'Primary Contact Email',
       type: 'string',
-      initialValue: 'hello@digitaladvantage.org.uk',
+      initialValue: 'info@digitaladvantage.org.uk',
     }),
   ],
 })

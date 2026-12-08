@@ -31,14 +31,14 @@ export default function Header({ activePage = 'HOME', phoneNumber = '(0161) 410 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src="/images/Logo-Footer-Green+Grey-Fine.svg" 
-              alt="Digital Advantage" 
+              alt="Digital Advantage Logo" 
               className="w-48 h-16 object-contain group-hover:scale-105 transition-transform dark:hidden"
             />
             {/* Dark logo: white text + green symbol on dark bg */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src="/images/logo-footer.png" 
-              alt="Digital Advantage" 
+              alt="Digital Advantage Logo" 
               className="w-48 h-16 object-contain group-hover:scale-105 transition-transform hidden dark:block"
             />
           </div>
