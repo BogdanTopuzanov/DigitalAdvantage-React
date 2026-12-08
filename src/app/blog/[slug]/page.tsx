@@ -61,6 +61,21 @@ function renderRich(blocks: RichBlock[], startKey: string) {
   });
 }
 
+function imageList(block: ContentBlock): SanityImage[] {
+  const raw = block as unknown as Record<string, unknown>;
+  const out: SanityImage[] = [];
+  const push = (v: unknown) => {
+    if (!v || typeof v !== 'object') return;
+    const o = v as SanityImage & { _sanityAsset?: string; _ref?: string };
+    if (o.url) out.push(o);
+    else if (o._sanityAsset?.startsWith('image@')) out.push({ ...o, url: o._sanityAsset.slice(6) });
+  };
+  push(block.image);
+  (block.images || []).forEach(push);
+  ['imagePair', 'first', 'second', 'left', 'right', 'image1', 'image2'].forEach((k) => push(raw[k]));
+  return out.filter((im, i) => im.url && out.findIndex((x) => x.url === im.url) === i);
+}
+
 function ImageBlock({ image, alt, className }: { image?: SanityImage; alt: string; className?: string }) {
   if (!image?.url) return null;
   return (
@@ -69,7 +84,7 @@ function ImageBlock({ image, alt, className }: { image?: SanityImage; alt: strin
       <img
         src={image.url}
         alt={image.alt || alt}
-        className="w-full h-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800"
+        className="w-full h-auto rounded-xl bg-slate-100 dark:bg-slate-800"
       />
     </figure>
   );
@@ -131,7 +146,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </Link>
 
           {/* Article Header */}
-          <header className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-sm mb-8 transition-colors">
+          <header className="mb-8 transition-colors">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="px-3 py-1 bg-green-100 dark:bg-green-950/70 text-green-800 dark:text-green-300 font-bold text-xs uppercase tracking-wider rounded-full">
                 {article.categoryTitle || 'Article'}
@@ -158,7 +173,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
           {/* Featured Image */}
           {article.imageUrl && (
-            <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm bg-slate-100 dark:bg-slate-800">
+            <div className="mb-8 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.imageUrl}
@@ -169,7 +184,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           )}
 
           {/* Article Body */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 sm:p-12 shadow-sm transition-colors">
+          <div className="py-2 transition-colors">
             <div className="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
       {article.intro ? (
         <p className="text-[15px] sm:text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">
@@ -183,10 +198,15 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                   const key = block._key || `b${i}`;
                   if (block.kind === 'richtext') return <div key={key}>{renderRich(block.blocks || [], key)}</div>;
                   if (block.kind === 'imageOnly') return <ImageBlock key={key} image={block.image} alt={article.title} className="my-8" />;
-                  if (block.kind === 'imagePair' && (block.images?.length || 0) > 0) {
+                  if (block.kind === 'imagePair') {
+                    const pair = imageList(block);
+                    if (!pair.length) return null;
                     return (
-                      <div key={key} className="my-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {(block.images || []).map((im, k) => (
+                      <div
+                        key={key}
+                        className={pair.length > 1 ? 'my-8 grid grid-cols-1 sm:grid-cols-2 gap-4' : 'my-8'}
+                      >
+                        {pair.map((im, k) => (
                           <ImageBlock key={k} image={im} alt={article.title} />
                         ))}
                       </div>
