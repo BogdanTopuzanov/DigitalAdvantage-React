@@ -71,7 +71,7 @@ function SanityFigure({
         className={`rounded-lg bg-slate-100 dark:bg-slate-800 ${imgClassName}`}
       />
       {(caption || value?.caption) && (
-        <figcaption className="mt-2 text-sm text-black dark:text-white font-medium">
+        <figcaption className="mt-2 text-[11px] leading-snug text-black dark:text-white font-medium text-center">
           {caption || value?.caption}
         </figcaption>
       )}

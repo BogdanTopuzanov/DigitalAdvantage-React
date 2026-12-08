@@ -21,7 +21,19 @@ interface FooterProps {
 export default function Footer({ settings }: FooterProps) {
   // Routes that do not exist yet — shown as normal text that does nothing when clicked
   // ('/disc' is intentionally NOT here: it is remapped to the real DISC site below)
-  const noopRoutes = new Set(['/videos', '/accessibility', '/contact-us', '/popup', '/pop-up']);
+  const noopRoutes = new Set(['/accessibility', '/contact-us', '/popup', '/pop-up']);
+
+  // The Videos page does not exist; it must always point at the Vimeo showcase.
+  const VIMEO_SHOWCASE = 'https://vimeo.com/showcase/10827110?share=copy&fl=sm&fe=fs';
+  const fixedUrls: Record<string, string> = {
+    '/videos': VIMEO_SHOWCASE,
+    'videos': VIMEO_SHOWCASE,
+  };
+  const resolveUrl = (item: FooterItem): string => {
+    const key = (item.url || '').trim().replace(/\/$/, '');
+    if (item.text.trim().toLowerCase() === 'videos' && !/^https?:\/\//i.test(item.url || '')) return VIMEO_SHOWCASE;
+    return fixedUrls[key] || item.url || '';
+  };
 
   const isNoop = (item: FooterItem) =>
     !!item.url && !item.url.startsWith('http') && !item.url.startsWith('mailto:') && !item.url.startsWith('tel:') && noopRoutes.has(item.url);
@@ -30,7 +42,7 @@ export default function Footer({ settings }: FooterProps) {
   const defaultQuickLinks: FooterItem[] = [
     { text: 'Home', url: '/', isLink: true },
     { text: 'DISC', url: 'https://disc.ac.uk/', isLink: true },
-    { text: 'Videos', url: '/videos', isLink: true },
+    { text: 'Videos', url: 'https://vimeo.com/showcase/10827110?share=copy&fl=sm&fe=fs', isLink: true },
     { text: 'Blog', url: '/blog', isLink: true },
   ];
 
@@ -52,17 +64,8 @@ export default function Footer({ settings }: FooterProps) {
   const isDeadPdf = (url?: string) =>
     !!url && /\.pdf($|\?)/i.test(url) && !url.startsWith('/') && url !== SAFEGUARDING_PDF;
 
-  // 3. Fallback for Contact
-  const defaultContact: FooterItem[] = [
-    { text: 'hello@digitaladvantage.org.uk', url: 'mailto:hello@digitaladvantage.org.uk', isLink: true },
-    { text: 'Holyoake House, Hanover Street', isLink: false },
-    { text: 'Manchester, M4 4AH', isLink: false },
-    { 
-      text: settings?.phoneNumber || '(0161) 410 2040', 
-      url: `tel:${(settings?.phoneNumber || '01614102040').replace(/[^0-9+]/g, '')}`, 
-      isLink: true 
-    },
-  ];
+  // 3. Contact column — hidden by default, only CMS-provided entries render
+  const defaultContact: FooterItem[] = [];
 
   const quickLinksRaw = (settings?.footerQuickLinks && settings.footerQuickLinks.length > 0) 
     ? settings.footerQuickLinks 
@@ -89,12 +92,16 @@ export default function Footer({ settings }: FooterProps) {
   const contact = (settings?.footerContact && settings.footerContact.length > 0) 
     ? settings.footerContact 
     : defaultContact;
+  // A non-empty local array is not enough: an all-blank CMS list would still
+  // render the heading. Hide the Contact column whenever it has no text.
+  const showContact = contact.some((item) => (item.text || '').trim().length > 0);
 
   // Helper renderer for a single footer line
   const renderItem = (item: FooterItem, idx: number) => {
     if (item.isLink && item.url) {
+      const href = resolveUrl(item);
       // Route that doesn't exist yet: looks identical, but click does nothing
-      if (isNoop(item)) {
+      if (isNoop({ ...item, url: href })) {
         return (
           <li key={idx}>
             <span
@@ -106,15 +113,15 @@ export default function Footer({ settings }: FooterProps) {
           </li>
         );
       }
-      const isExternal = item.url.startsWith('http') || item.url.startsWith('mailto:') || item.url.startsWith('tel:');
+      const isExternal = href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:');
       if (isExternal) {
         // External websites get the "You're leaving Digital Advantage" confirmation modal
         // (same behaviour as the DISC button in the header); mail/tel links open directly.
-        if (item.url.startsWith('http')) {
+        if (href.startsWith('http')) {
           return (
             <li key={idx}>
               <ExternalLink
-                href={item.url}
+                href={href}
                 ariaLabel={`${item.text} (external site, opens in a new tab)`}
                 className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors block"
               >
@@ -126,7 +133,7 @@ export default function Footer({ settings }: FooterProps) {
         return (
           <li key={idx}>
             <a 
-              href={item.url}
+              href={href}
               className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors block"
             >
               {item.text}
@@ -137,7 +144,7 @@ export default function Footer({ settings }: FooterProps) {
       return (
         <li key={idx}>
           <Link 
-            href={item.url}
+            href={href}
             className="text-white dark:text-slate-900 font-medium hover:text-green-400 dark:hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-400 focus-visible:ring-offset-[#3A3A3A] dark:focus-visible:ring-offset-[#F7F9F7] rounded transition-colors block"
           >
             {item.text}
@@ -207,14 +214,16 @@ export default function Footer({ settings }: FooterProps) {
           </div>
 
           {/* Column 4: Contact Us (3 columns) */}
-          <div className="lg:col-span-3">
-            <h3 className="text-sm font-black tracking-widest text-white dark:text-slate-900 uppercase mb-6">
-              Contact Us
-            </h3>
-            <ul className="space-y-3">
-              {contact.map(renderItem)}
-            </ul>
-          </div>
+          {showContact && (
+            <div className="lg:col-span-3">
+              <h3 className="text-sm font-black tracking-widest text-white dark:text-slate-900 uppercase mb-6">
+                Contact Us
+              </h3>
+              <ul className="space-y-3">
+                {contact.map(renderItem)}
+              </ul>
+            </div>
+          )}
 
         </div>
 

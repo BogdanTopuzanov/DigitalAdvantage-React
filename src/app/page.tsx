@@ -183,7 +183,7 @@ export default async function Home() {
           />
         </div>
         <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-black dark:text-white font-medium">
-          DISC Supported Intern: <span className="font-bold text-black dark:text-white">Clara</span> &copy;2025
+          DISC Intern: <span className="font-bold text-black dark:text-white">Clara</span> &copy;2025
         </p>
 
         {/* OUTREACH PROGRAMMES — отдельная секция */}
@@ -248,7 +248,7 @@ export default async function Home() {
           />
         </div>
         <p className="pt-2 pb-1 text-center text-xs sm:text-sm text-black dark:text-white font-medium">
-          DISC Supported Intern: <span className="font-bold text-black dark:text-white">Kieron Ridler</span> &copy;2025
+          DISC Intern: <span className="font-bold text-black dark:text-white">Kieron Ridler</span> &copy;2025
         </p>
 
         {/* 4. GOVERNANCE, SAFEGUARDING & POLICIES */}
