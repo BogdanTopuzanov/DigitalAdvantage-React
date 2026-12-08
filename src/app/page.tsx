@@ -218,8 +218,8 @@ export default async function Home() {
 
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 All outreach programmes require appropriate funding to be in place prior to delivery. To discuss a commission or partnership, contact us at:{" "}
-                <a href="mailto:hello@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
-                  hello@digitaladvantage.org.uk
+                <a href="mailto:info@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
+                  info@digitaladvantage.org.uk
                 </a>
               </p>
             </div>
@@ -274,8 +274,8 @@ export default async function Home() {
               </p>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 Board details are available on request:{" "}
-                <a href="mailto:hello@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
-                  hello@digitaladvantage.org.uk
+                <a href="mailto:info@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
+                  info@digitaladvantage.org.uk
                 </a>
               </p>
             </div>
@@ -331,8 +331,8 @@ export default async function Home() {
               <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4">Accessibility</h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                 We are committed to full accessibility, targeting WCAG 2.2 AA standards. If you encounter any access difficulties, please contact{" "}
-                <a href="mailto:hello@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
-                  hello@digitaladvantage.org.uk
+                <a href="mailto:info@digitaladvantage.org.uk" className="font-bold text-green-700 dark:text-green-400 hover:underline">
+                  info@digitaladvantage.org.uk
                 </a>.
               </p>
             </div>

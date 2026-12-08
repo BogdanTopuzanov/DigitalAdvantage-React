@@ -66,7 +66,7 @@ export default function Footer({ settings }: FooterProps) {
 
   // Contact column: CMS entries, otherwise the standard fallback block
   const defaultContact: FooterItem[] = [
-    { text: 'hello@digitaladvantage.org.uk', url: 'mailto:hello@digitaladvantage.org.uk', isLink: true },
+    { text: 'info@digitaladvantage.org.uk', url: 'mailto:info@digitaladvantage.org.uk', isLink: true },
     { text: 'Holyoake House, Hanover Street', isLink: false },
     { text: 'Manchester, M4 4AH', isLink: false },
     {
