@@ -19,89 +19,62 @@ interface BlogPost {
   isFromSanity?: boolean;
 }
 
+function trimExcerpt(text: unknown, limit = 200): string {
+  const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (flat.length <= limit) return flat;
+  const cut = flat.slice(0, limit);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > 0 ? cut.slice(0, at) : cut).replace(/[ ,.;:—–-]+$/, '')}...`;
+}
+
 export default async function BlogPage() {
   // 1. Fetch dynamic settings
   const headerSettings = await client.fetch('coalesce(*[_type == "headerSettings"][0], *[_type == "siteSettings"][0])');
   const footerSettings = await client.fetch('coalesce(*[_type == "footerSettings"][0], *[_type == "siteSettings"][0])');
 
-  // Preview text on the listing: first 200 characters of the article's own text,
-  // cut on a word boundary. Reads the intro block, then falls back
-  // to the first text block / legacy body.
-  const trimExcerpt = (raw?: string, max = 200) => {
-    const t = String(raw || '').replace(/\s+/g, ' ').trim();
-    if (t.length <= max) return t;
-    const cut = t.slice(0, max);
-    const at = cut.lastIndexOf(' ');
-    return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-]+$/, '')}...`;
-  };
-
-  const blocksToPlain = (blocks: any[]): string =>
-    (blocks || [])
-      .filter((b: any) => b && b.children)
-      .map((b: any) => (b.children || []).map((c: any) => c.text || '').join(''))
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  const previewFromContent = (content: any[]): string => {
-    const list = content || [];
-    const intro = list.find((b: any) => b && b._type === 'intro');
-    const fromIntro = blocksToPlain(intro?.text);
-    if (fromIntro) return fromIntro;
-
-    for (const b of list) {
-      if (!b) continue;
-      if (b._type === 'textSection') {
-        const t = blocksToPlain(b.text);
-        if (t) return t;
-      }
-      if (b._type === 'richtext') {
-        const t = blocksToPlain(b.content);
-        if (t) return t;
-      }
-    }
-    return '';
-  };
-
   // 2. Fetch posts from Sanity if any exist
   let sanityPosts: BlogPost[] = [];
   try {
-    const rawSanity = await client.fetch(`*[_type == "post"] | order(coalesce(order, 9999) asc, _createdAt asc) {
+    const rawSanity = await client.fetch(`*[_type == "post"] | order(order asc) {
       _id,
       title,
       "slug": slug.current,
       "image": mainImage.asset->url,
       publishedAt,
-      dateLabel,
       "author": author->name,
       "categories": categories[]->title,
-      content[]{
-        _type,
-        text,
-        content
-      },
-      body
+      excerpt,
+      "intro": intro,
+      order
     }`);
+
+    const localBlogImages: Record<string, string> = {
+      'your-dna': '/images/blog/Celebration-event-County-Hall-2025-2-460x260_c.webp',
+      'echoes-of-the-caribbean': '/images/blog/Caribean02-1-scaled-460x260_c.jpg',
+      'celebrating-a-decade-of-outreach-programmes-in-lancashire': '/images/blog/john-thompson-460x260_c.png',
+      'digital-skills-partners-for-schools-and-colleges': '/images/blog/Screenshot-2024-06-13-at-14.26.45-2-460x260_c.png',
+      'discovering-social-media-marketing-a-day-with-ben-simpson': '/images/blog/IMG_6192-scaled-460x260_c.jpg',
+      'meetings-that-make-a-difference': '/images/blog/inclusiveJobs-460x260_c.png',
+      'dylan-apprenticeship-story': '/images/blog/dylan-460x260_c.png',
+      'launch-of-disc': '/images/blog/DISC-logo-with-title-2-460x260_c.png',
+      'pupils-with-send-learn-skills-for-digital-careers': '/images/blog/WP_Digital_Advantage_SEND_140219_04-scaled-460x260_c.jpg',
+    };
 
     if (rawSanity && rawSanity.length > 0) {
       sanityPosts = rawSanity.map((p: any) => ({
         title: p.title || 'Untitled Post',
-        date: p.dateLabel
-          ? String(p.dateLabel).trim()
-          : p.publishedAt
-            ? new Date(String(p.publishedAt)).toLocaleDateString('en-GB', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })
-            : 'Recent Post',
+        date: p.publishedAt
+          ? new Date(p.publishedAt).toLocaleDateString('en-GB', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          : 'Recent Post',
         author: p.author || 'Digital Advantage',
-        text:
-          trimExcerpt(previewFromContent(p.content) || blocksToPlain(p.body)) ||
-          'Read this newly published story directly from our Sanity content management system.',
+        text: trimExcerpt(p.intro || p.excerpt, 200) || '',
         tags: p.categories || ['News', 'Digital Advantage'],
-        image: p.image || '',
+        image: p.image || localBlogImages[p.slug] || '/images/blog/Celebration-event-County-Hall-2025-2-460x260_c.webp',
         slug: p.slug || 'post',
         categories: p.categories || ['News'],
         isFromSanity: true,
@@ -111,11 +84,11 @@ export default async function BlogPage() {
     console.error('Failed to fetch posts from Sanity:', error);
   }
 
-  // 3. Every card on this page comes from Sanity - no hard-coded posts alongside it
+  // Posts come from Sanity only
   const allPosts = sanityPosts;
 
   return (
-    <div className="min-h-screen flex flex-col font-geomanist bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors">
       {/* Skip link */}
       <a
         href="#blog-main"
@@ -127,15 +100,37 @@ export default async function BlogPage() {
       {/* Header with active BLOG indicator */}
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
+      {/* Page Title Banner */}
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 py-10 transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-black font-geomanist text-slate-900 dark:text-white tracking-normal">
+                Blog
+              </h1>
+              <p className="mt-2 text-slate-500 dark:text-slate-400 font-medium text-sm">
+                Stories, updates, and podcasts from Digital Advantage and DISC
+              </p>
+            </div>
+            
+            {/* Breadcrumb indicator */}
+            <div className="text-xs font-semibold text-slate-400">
+              <Link href="/" className="hover:text-green-600 dark:hover:text-green-400 transition-colors">Home</Link>
+              <span className="mx-2">/</span>
+              <span className="text-slate-800 dark:text-slate-200">Blog</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="space-y-12">
             {allPosts.map((post, index) => (
               <article
                 key={post.slug || index}
-                className="py-2"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all overflow-hidden p-6 sm:p-8"
               >
                 {/* Header: Title, Date, Author */}
                 <header className="mb-6">
@@ -157,7 +152,7 @@ export default async function BlogPage() {
                   <div className="md:col-span-5 lg:col-span-5">
                     <Link 
                       href={`/blog/${post.slug}`} 
-                      className="block group overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
+                      className="block group overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800 shadow-inner bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -175,7 +170,7 @@ export default async function BlogPage() {
                     </p>
 
                     {/* Tags block */}
-                    <div className="mt-6 pt-4">
+                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
                       <div className="flex flex-wrap items-center gap-2">
                         {post.tags.map((tag, tIdx) => (
                           <span
@@ -191,10 +186,10 @@ export default async function BlogPage() {
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                         <Link
                           href={`/blog/${post.slug}`}
-                          className="inline-flex items-center gap-2 font-bold text-sm border border-slate-900 dark:border-white px-5 py-2.5 rounded-full text-slate-800 dark:text-slate-200 hover:bg-green-600 hover:text-white hover:border-green-600 focus-visible:bg-green-600 focus-visible:text-white focus-visible:border-green-600 dark:hover:bg-green-500 dark:focus-visible:bg-green-500 focus:outline-none transition-all"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white text-xs font-black uppercase tracking-wider rounded-lg shadow-sm hover:shadow transition-all focus:outline-none focus:ring-4 focus:ring-green-400"
                         >
                           Read more
-                        </Link>
+                                        </Link>
 
                         <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
                           <svg className="w-4 h-4 text-slate-300 dark:text-slate-600" fill="currentColor" viewBox="0 0 20 20">
@@ -209,7 +204,7 @@ export default async function BlogPage() {
 
                 {/* Footer metadata line */}
                 {post.categories && post.categories.length > 0 && (
-                  <div className="mt-6 pt-4 text-xs font-medium flex items-center gap-2">
+                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 font-medium flex items-center gap-2">
                     <span className="text-slate-500 dark:text-slate-400 font-semibold">Published in:</span>
                     <span>{post.categories.join(', ')}</span>
                   </div>
