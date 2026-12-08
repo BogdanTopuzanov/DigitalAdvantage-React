@@ -27,11 +27,17 @@ interface SanityImage {
   url?: string;
 }
 
-interface ContentBlock {
+interface ContentBlock extends SanityImage {
   _key?: string;
+  _type?: string;
+  pair?: boolean;
+  children?: RichBlock['children'];
+  text?: string;
+}
+
+interface ContentBlockLegacy {
   kind?: string;
   blocks?: RichBlock[];
-  images?: SanityImage[];
   image?: SanityImage;
 }
 
@@ -61,20 +67,6 @@ function renderRich(blocks: RichBlock[], startKey: string) {
   });
 }
 
-function imageList(block: ContentBlock): SanityImage[] {
-  const raw = block as unknown as Record<string, unknown>;
-  const out: SanityImage[] = [];
-  const push = (v: unknown) => {
-    if (!v || typeof v !== 'object') return;
-    const o = v as SanityImage & { _sanityAsset?: string; _ref?: string };
-    if (o.url) out.push(o);
-    else if (o._sanityAsset?.startsWith('image@')) out.push({ ...o, url: o._sanityAsset.slice(6) });
-  };
-  push(block.image);
-  (block.images || []).forEach(push);
-  ['imagePair', 'first', 'second', 'left', 'right', 'image1', 'image2'].forEach((k) => push(raw[k]));
-  return out.filter((im, i) => im.url && out.findIndex((x) => x.url === im.url) === i);
-}
 
 function ImageBlock({ image, alt, className }: { image?: SanityImage; alt: string; className?: string }) {
   if (!image?.url) return null;
@@ -84,7 +76,7 @@ function ImageBlock({ image, alt, className }: { image?: SanityImage; alt: strin
       <img
         src={image.url}
         alt={image.alt || alt}
-        className="w-full h-auto rounded-xl bg-slate-100 dark:bg-slate-800"
+        className="w-full h-auto bg-slate-100 dark:bg-slate-800"
       />
     </figure>
   );
@@ -94,6 +86,43 @@ interface PostPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+// Group the flat block list into text / pairs of images / single images.
+function renderBlocks(blocks: ContentBlock[], title: string) {
+  const out: React.ReactNode[] = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const b = blocks[i];
+    if (b._type === 'block') {
+      out.push(
+        <div key={b._key || `t${i}`}>
+          {renderRich([b as unknown as RichBlock], b._key || `t${i}`)}
+        </div>
+      );
+      i += 1;
+      continue;
+    }
+    if (b._type === 'image') {
+      if (b.pair && blocks[i + 1] && blocks[i + 1]._type === 'image' && blocks[i + 1].pair) {
+        const pair = [b, blocks[i + 1]];
+        out.push(
+          <div key={b._key || `p${i}`} className="my-8 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            {pair.map((im, k) => (
+              <ImageBlock key={im._key || k} image={im} alt={im.alt || title} />
+            ))}
+          </div>
+        );
+        i += 2;
+        continue;
+      }
+      out.push(<ImageBlock key={b._key || `i${i}`} image={b} alt={b.alt || title} className="my-8" />);
+      i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  return out;
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {
@@ -113,7 +142,12 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         "authorName": author->name,
         "categoryTitle": categories[0]->title,
         intro,
-        content[]{_key, kind, blocks, image{..., "url": asset->url}, images[]{..., "url": asset->url}}
+        content[]{
+          _key,
+          _type,
+          ...,
+          "url": asset->url
+        }
       }`,
       { slug }
     );
@@ -173,7 +207,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
           {/* Featured Image */}
           {article.imageUrl && (
-            <div className="mb-8 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <div className="mb-8 overflow-hidden bg-slate-100 dark:bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.imageUrl}
@@ -191,30 +225,11 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           {article.intro}
         </p>
       ) : null}
-              {article.body ? (
-                <PortableText value={article.body} />
-              ) : (
-                (article.content || []).map((block: ContentBlock, i: number) => {
-                  const key = block._key || `b${i}`;
-                  if (block.kind === 'richtext') return <div key={key}>{renderRich(block.blocks || [], key)}</div>;
-                  if (block.kind === 'imageOnly') return <ImageBlock key={key} image={block.image} alt={article.title} className="my-8" />;
-                  if (block.kind === 'imagePair') {
-                    const pair = imageList(block);
-                    if (!pair.length) return null;
-                    return (
-                      <div
-                        key={key}
-                        className={pair.length > 1 ? 'my-8 grid grid-cols-1 sm:grid-cols-2 gap-4' : 'my-8'}
-                      >
-                        {pair.map((im, k) => (
-                          <ImageBlock key={k} image={im} alt={article.title} />
-                        ))}
-                      </div>
-                    );
-                  }
-                  return null;
-                })
-              )}
+              {article.content?.length
+                ? renderBlocks(article.content, article.title)
+                : article.body
+                ? <PortableText value={article.body} />
+                : null}
             </div>
 
             {/* Tags */}

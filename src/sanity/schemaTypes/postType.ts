@@ -1,6 +1,8 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+import {articleBlockAltField} from './postContentBlockType'
+
 export const postType = defineType({
   name: 'post',
   title: 'Blog: Articles & Posts',
@@ -69,12 +71,42 @@ export const postType = defineType({
       description: 'The complete article body with headings, images, and formatting',
     }),
     defineField({
+      name: 'dateLabel',
+      title: 'Date label (as written on the old site)',
+      type: 'string',
+      description: 'Example: Wednesday, 30 July 2025',
+    }),
+    defineField({
+      name: 'order',
+      title: 'Position in the blog list',
+      type: 'number',
+      description: '1 = first card on /blog',
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Intro paragraph (also used as the blog card preview)',
+      type: 'text',
+      rows: 4,
+      description: 'Up to ~200 characters; shown above the article body and on /blog',
+    }),
+    defineField({
       name: 'content',
       title: 'Article Blocks',
       type: 'array',
       of: [
-        defineArrayMember({type: 'postContent'}),
-        defineArrayMember({type: 'image', options: {hotspot: true}}),
+        defineArrayMember({
+          type: 'image',
+          title: 'Image',
+          options: {hotspot: true},
+          fields: [articleBlockAltField],
+        }),
+        defineArrayMember({
+          type: 'block',
+          title: 'Text',
+          styles: [{title: 'Normal', value: 'normal'}],
+          lists: [],
+          marks: {decorators: [], annotations: []},
+        }),
       ],
     }),
   ],

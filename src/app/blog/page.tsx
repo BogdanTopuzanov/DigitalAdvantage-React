@@ -37,14 +37,14 @@ export default async function BlogPage() {
   try {
     const rawSanity = await client.fetch(`*[_type == "post"] | order(order asc) {
       _id,
-      title,
-      "slug": slug.current,
+      "title": coalesce(title, "Untitled Post"),
+      "slug": coalesce(slug.current, "post"),
       "image": mainImage.asset->url,
       publishedAt,
       "author": author->name,
       "categories": categories[]->title,
       excerpt,
-      "intro": intro,
+      intro,
       order
     }`);
 
