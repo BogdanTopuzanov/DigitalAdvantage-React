@@ -70,12 +70,12 @@ export default async function Home() {
 
           {/* Lower block with SVG background — quote at top edge, patterns below unobstructed */}
           <div className="relative w-full overflow-hidden bg-[#3a3a3a] dark:bg-[#f7f9f7] flex flex-col">
-            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-8 sm:pb-12 text-left">
+            <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-4 sm:pb-6 text-left">
               <p className="text-base sm:text-lg font-bold text-white dark:text-slate-900 leading-relaxed transition-colors">
                 Everything we do starts from the same belief: that neurodivergent and disabled young people have exceptional talent. Our job is to create the conditions in which that talent can flourish.
               </p>
             </div>
-            <div className="relative w-full shrink-0 pointer-events-none" aria-hidden="true">
+            <div className="relative w-full shrink-0 pointer-events-none -mt-24 sm:-mt-40" aria-hidden="true">
               {/* Light mode: dark isometric band */}
               <Image
                 src="/images/da-isometric-band.svg"
