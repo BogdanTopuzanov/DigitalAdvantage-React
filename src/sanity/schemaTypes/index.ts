@@ -1,6 +1,7 @@
 import { type SchemaTypeDefinition } from 'sanity'
 
 import {blockContentType} from './blockContentType'
+import {articleBlocksType} from './articleBlocksType'
 import {categoryType} from './categoryType'
 import {postType} from './postType'
 import {authorType} from './authorType'
@@ -18,6 +19,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
 
     // 2. Blog & Publications
     postType,
+    articleBlocksType,
     categoryType,
     authorType,
 

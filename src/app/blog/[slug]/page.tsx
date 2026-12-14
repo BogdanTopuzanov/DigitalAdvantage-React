@@ -23,6 +23,7 @@ interface RichBlock {
 }
 
 interface SanityImage {
+  _key?: string;
   alt?: string;
   url?: string;
 }
@@ -30,9 +31,10 @@ interface SanityImage {
 interface ContentBlock extends SanityImage {
   _key?: string;
   _type?: string;
-  pair?: boolean;
   children?: RichBlock['children'];
-  text?: string;
+  imagePosition?: 'left' | 'right';
+  text?: RichBlock[];
+  images?: SanityImage[];
 }
 
 interface ContentBlockLegacy {
@@ -88,41 +90,50 @@ interface PostPageProps {
   }>;
 }
 
-// Group the flat block list into text / pairs of images / single images.
+// Render the Article Blocks: text only, image + text, text + image, image + image.
 function renderBlocks(blocks: ContentBlock[], title: string) {
-  const out: React.ReactNode[] = [];
-  let i = 0;
-  while (i < blocks.length) {
-    const b = blocks[i];
-    if (b._type === 'block') {
-      out.push(
-        <div key={b._key || `t${i}`}>
-          {renderRich([b as unknown as RichBlock], b._key || `t${i}`)}
+  return blocks.map((b, i) => {
+    const key = b._key || `b${i}`;
+
+    if (b._type === 'textOnly' && b.text?.length) {
+      return <div key={key}>{renderRich(b.text as RichBlock[], key)}</div>;
+    }
+
+    if (b._type === 'imageWithText') {
+      return (
+        <div
+          key={key}
+          className={`my-8 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start ${
+            b.imagePosition === 'right' ? 'sm:[&>figure]:order-2' : ''
+          }`}
+        >
+          <ImageBlock image={b as unknown as SanityImage} alt={b.alt || title} />
+          <div>{renderRich((b.text || []) as RichBlock[], key)}</div>
         </div>
       );
-      i += 1;
-      continue;
     }
+
+    if (b._type === 'imagePair') {
+      return (
+        <div key={key} className="my-8 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          {(b.images || []).map((im, k) => (
+            <ImageBlock key={im._key || `${key}-${k}`} image={im} alt={im.alt || title} />
+          ))}
+        </div>
+      );
+    }
+
     if (b._type === 'image') {
-      if (b.pair && blocks[i + 1] && blocks[i + 1]._type === 'image' && blocks[i + 1].pair) {
-        const pair = [b, blocks[i + 1]];
-        out.push(
-          <div key={b._key || `p${i}`} className="my-8 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-            {pair.map((im, k) => (
-              <ImageBlock key={im._key || k} image={im} alt={im.alt || title} />
-            ))}
-          </div>
-        );
-        i += 2;
-        continue;
-      }
-      out.push(<ImageBlock key={b._key || `i${i}`} image={b} alt={b.alt || title} className="my-8" />);
-      i += 1;
-      continue;
+      return <ImageBlock key={key} image={b as unknown as SanityImage} alt={b.alt || title} className="my-8" />;
     }
-    i += 1;
-  }
-  return out;
+
+    // Fallback: a plain portable-text block saved before the block schema existed.
+    if (b._type === 'block') {
+      return <div key={key}>{renderRich([b as unknown as RichBlock], key)}</div>;
+    }
+
+    return null;
+  });
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {
@@ -145,8 +156,17 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         content[]{
           _key,
           _type,
-          ...,
-          "url": asset->url
+          imagePosition,
+          "url": asset->url,
+          alt,
+          "text": text[]{
+            ...,
+            markDefs[]{...}
+          },
+          "images": images[]{
+            ...,
+            "url": asset->url
+          }
         }
       }`,
       { slug }

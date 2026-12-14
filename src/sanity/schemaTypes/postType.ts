@@ -1,8 +1,6 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-import {articleBlockAltField} from './postContentBlockType'
-
 export const postType = defineType({
   name: 'post',
   title: 'Blog: Articles & Posts',
@@ -92,22 +90,7 @@ export const postType = defineType({
     defineField({
       name: 'content',
       title: 'Article Blocks',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'image',
-          title: 'Image',
-          options: {hotspot: true},
-          fields: [articleBlockAltField],
-        }),
-        defineArrayMember({
-          type: 'block',
-          title: 'Text',
-          styles: [{title: 'Normal', value: 'normal'}],
-          lists: [],
-          marks: {decorators: [], annotations: []},
-        }),
-      ],
+      type: 'articleBlocks',
     }),
   ],
   preview: {
