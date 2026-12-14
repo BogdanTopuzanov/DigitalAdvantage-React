@@ -79,7 +79,7 @@ export const postType = defineType({
       title: 'Intro paragraph (also used as the blog card preview)',
       type: 'text',
       rows: 4,
-      description: 'Up to ~200 characters; shown above the article body and on /blog',
+      description: 'Main text shown beside the hero image at the top of the post; also used as the blog card preview',
     }),
     defineField({
       name: 'content',

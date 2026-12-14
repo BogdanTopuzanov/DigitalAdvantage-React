@@ -189,7 +189,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
       <main className="flex-grow py-12 sm:py-16">
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back button */}
           <Link
             href="/blog"
@@ -224,10 +224,10 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </div>
           </header>
 
-          {/* Hero: half-width main image left, intro text right */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mb-10">
+          {/* Hero: main image left, intro text beside it; long text flows full-width below the image */}
+          <div className="mb-10">
             {article.imageUrl && (
-              <div className="overflow-hidden bg-slate-100 dark:bg-slate-800">
+              <div className="float-left w-full sm:w-1/2 sm:mr-6 sm:mb-4 mb-4 overflow-hidden bg-slate-100 dark:bg-slate-800">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={article.imageUrl}
@@ -241,6 +241,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                 {article.intro}
               </p>
             ) : null}
+            <div className="clear-both"></div>
           </div>
 
           {/* Article Body */}
