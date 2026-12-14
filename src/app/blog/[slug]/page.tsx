@@ -220,7 +220,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
               {article.title}
             </h1>
 
-            <div className="flex items-center gap-3 pt-6 border-t border-slate-100 dark:border-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-3 pt-6 text-sm font-semibold text-slate-600 dark:text-slate-400">
               <div className="w-10 h-10 rounded-full bg-green-500/20 text-green-800 dark:text-green-300 font-bold flex items-center justify-center">
                 {(article.authorName || 'DA')[0]}
               </div>
@@ -261,12 +261,12 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
             {/* Tags */}
             {article.tags && (
-              <div className="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 items-center">
+              <div className="mt-10 flex flex-wrap gap-2 items-center">
                 <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mr-2">Tags:</span>
                 {article.tags.map((tag: string, i: number) => (
                   <span
                     key={i}
-                    className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full border border-slate-200/80 dark:border-slate-700"
+                    className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full"
                   >
                     {tag}
                   </span>

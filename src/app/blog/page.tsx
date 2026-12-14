@@ -99,32 +99,9 @@ export default async function BlogPage() {
       {/* Header with active BLOG indicator */}
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
-      {/* Page Title Banner */}
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 py-10 transition-colors">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-black font-geomanist text-slate-900 dark:text-white tracking-normal">
-                Blog
-              </h1>
-              <p className="mt-2 text-slate-500 dark:text-slate-400 font-medium text-sm">
-                Stories, updates, and podcasts from Digital Advantage and DISC
-              </p>
-            </div>
-            
-            {/* Breadcrumb indicator */}
-            <div className="text-xs font-semibold text-slate-400">
-              <Link href="/" className="hover:text-green-600 dark:hover:text-green-400 transition-colors">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-slate-800 dark:text-slate-200">Blog</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-12">
             {allPosts.map((post, index) => (
               <article
@@ -169,12 +146,12 @@ export default async function BlogPage() {
                     </p>
 
                     {/* Tags block */}
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div className="mt-6">
                       <div className="flex flex-wrap items-center gap-2">
                         {post.tags.map((tag, tIdx) => (
                           <span
                             key={tIdx}
-                            className="inline-block px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-green-50 dark:hover:bg-green-950 text-slate-600 dark:text-slate-300 hover:text-green-700 dark:hover:text-green-400 text-xs font-semibold rounded-full border border-slate-200/80 dark:border-slate-700 transition-colors"
+                            className="inline-block px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-green-50 dark:hover:bg-green-950 text-slate-600 dark:text-slate-300 hover:text-green-700 dark:hover:text-green-400 text-xs font-semibold rounded-full transition-colors"
                           >
                             {tag}
                           </span>
@@ -203,7 +180,7 @@ export default async function BlogPage() {
 
                 {/* Footer metadata line */}
                 {post.categories && post.categories.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 font-medium flex items-center gap-2">
+                  <div className="mt-6 text-xs text-slate-400 font-medium flex items-center gap-2">
                     <span className="text-slate-500 dark:text-slate-400 font-semibold">Published in:</span>
                     <span>{post.categories.join(', ')}</span>
                   </div>
