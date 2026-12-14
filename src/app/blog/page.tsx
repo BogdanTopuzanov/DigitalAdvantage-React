@@ -63,7 +63,13 @@ export default async function BlogPage() {
     if (rawSanity && rawSanity.length > 0) {
       sanityPosts = rawSanity.map((p: any) => ({
         title: p.title || 'Untitled Post',
-        date: p.publishedAt || 'Recent Post',
+        date: p.publishedAt
+          ? new Date(p.publishedAt).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          : 'Recent Post',
         author: p.author || 'Digital Advantage',
         text: trimExcerpt(p.intro || p.excerpt, 200) || '',
         tags: p.categories || ['News', 'Digital Advantage'],
@@ -95,7 +101,7 @@ export default async function BlogPage() {
 
       {/* Page Title Banner */}
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 py-10 transition-colors">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl sm:text-4xl font-black font-geomanist text-slate-900 dark:text-white tracking-normal">
@@ -118,12 +124,12 @@ export default async function BlogPage() {
 
       {/* Main Blog Listing */}
       <main id="blog-main" className="flex-grow py-12">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-12">
             {allPosts.map((post, index) => (
               <article
                 key={post.slug || index}
-                className="bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-all overflow-hidden p-6 sm:p-8"
+                className="bg-white dark:bg-slate-900 transition-all overflow-hidden p-6 sm:p-8"
               >
                 {/* Header: Title, Date, Author */}
                 <header className="mb-6">
@@ -145,7 +151,7 @@ export default async function BlogPage() {
                   <div className="md:col-span-5 lg:col-span-5">
                     <Link 
                       href={`/blog/${post.slug}`} 
-                      className="block group overflow-hidden shadow-inner bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
+                      className="block group overflow-hidden bg-slate-50 dark:bg-slate-800 relative aspect-[16/9]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img

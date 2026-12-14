@@ -6,6 +6,13 @@ import Footer from '@/components/Footer';
 
 export const revalidate = 0;
 
+function formatDate(iso: string | undefined): string {
+  if (!iso) return 'Recent Post';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 interface Span {
   _key?: string;
   _type?: string;
@@ -189,7 +196,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
       <Header activePage="BLOG" phoneNumber={headerSettings?.phoneNumber} />
 
       <main className="flex-grow py-12 sm:py-16">
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back button */}
           <Link
             href="/blog"
@@ -205,7 +212,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                 {article.categoryTitle || 'Article'}
               </span>
               <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-                {article.publishedAt}
+                {formatDate(article.publishedAt)}
               </span>
             </div>
 
