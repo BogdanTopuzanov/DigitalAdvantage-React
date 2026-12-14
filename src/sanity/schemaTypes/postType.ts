@@ -63,12 +63,6 @@ export const postType = defineType({
       description: 'The short preview text shown on the main /blog list',
     }),
     defineField({
-      name: 'body',
-      title: 'Full Article Content (Displayed on the Single Post Page)',
-      type: 'blockContent',
-      description: 'The complete article body with headings, images, and formatting',
-    }),
-    defineField({
       name: 'dateLabel',
       title: 'Date label (as written on the old site)',
       type: 'string',

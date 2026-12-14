@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { client } from '@/sanity/lib/client';
-import { PortableText } from 'next-sanity';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -225,30 +224,30 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </div>
           </header>
 
-          {/* Featured Image */}
-          {article.imageUrl && (
-            <div className="mb-8 overflow-hidden bg-slate-100 dark:bg-slate-800">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={article.imageUrl}
-                alt={article.imageAlt || article.title}
-                className="w-full h-auto object-cover max-h-[500px]"
-              />
-            </div>
-          )}
+          {/* Hero: half-width main image left, intro text right */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mb-10">
+            {article.imageUrl && (
+              <div className="overflow-hidden bg-slate-100 dark:bg-slate-800">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={article.imageUrl}
+                  alt={article.imageAlt || article.title}
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            )}
+            {article.intro ? (
+              <p className="text-[15px] sm:text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">
+                {article.intro}
+              </p>
+            ) : null}
+          </div>
 
           {/* Article Body */}
           <div className="py-2 transition-colors">
             <div className="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-      {article.intro ? (
-        <p className="text-[15px] sm:text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">
-          {article.intro}
-        </p>
-      ) : null}
               {article.content?.length
                 ? renderBlocks(article.content, article.title)
-                : article.body
-                ? <PortableText value={article.body} />
                 : null}
             </div>
 
