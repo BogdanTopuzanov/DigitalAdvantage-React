@@ -208,9 +208,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           {/* Article Header */}
           <header className="mb-8 transition-colors">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="px-3 py-1 bg-green-100 dark:bg-green-950/70 text-green-800 dark:text-green-300 font-bold text-xs uppercase tracking-wider rounded-full">
-                {article.categoryTitle || 'Article'}
-              </span>
+          
               <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
                 {formatDate(article.publishedAt)}
               </span>
@@ -221,9 +219,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </h1>
 
             <div className="flex items-center gap-3 pt-6 text-sm font-semibold text-slate-600 dark:text-slate-400">
-              <div className="w-10 h-10 rounded-full bg-green-500/20 text-green-800 dark:text-green-300 font-bold flex items-center justify-center">
-                {(article.authorName || 'DA')[0]}
-              </div>
+             
               <div>
                 <p className="text-slate-900 dark:text-white font-bold">{article.authorName || 'Digital Advantage'}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Author & Contributor</p>
