@@ -143,8 +143,10 @@ export default async function AccessibilityPage() {
               We know some parts of this website are not fully accessible:
             </p>
             <ul className="space-y-2.5 text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 list-disc pl-5">
-              <li>[some images may not have suitable text descriptions]</li>
-              <li>[the logo link may be read out twice by screen readers]</li>
+              <li>
+                some text and links — including the Designated Safeguarding Lead email link (caroline.d@disc.ac.uk) and
+                a visually hidden element — have low contrast or rely primarily on colour to be distinguished
+              </li>
               <li>
                 links to other websites, such as the YourDNA showcase, take you to sites we do not fully control
               </li>
@@ -248,7 +250,7 @@ export default async function AccessibilityPage() {
             <div className="space-y-3">
               <h3 className="text-xl font-black text-slate-900 dark:text-white">Compliance status</h3>
               <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
-                This website is [partially compliant] with WCAG 2.2 AA, due to the non-compliances listed below.
+                This website is partially compliant with WCAG 2.2 AA, due to the non-compliances listed below.
               </p>
             </div>
 
@@ -279,17 +281,17 @@ export default async function AccessibilityPage() {
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                     <tr>
                       <td className="py-3.5 px-4">
-                        [Some images have missing or unsuitable text alternatives]
+                        Low-contrast text and link discernibility on the Designated Safeguarding Lead contact line
+                        (caroline.d@disc.ac.uk)
                       </td>
-                      <td className="py-3.5 px-4 font-medium whitespace-nowrap">1.1.1 Non-text content</td>
+                      <td className="py-3.5 px-4 font-medium whitespace-nowrap">1.4.3 Contrast (Minimum)</td>
                       <td className="py-3.5 px-4">[Month Year]</td>
                     </tr>
                     <tr>
                       <td className="py-3.5 px-4">
-                        [The header logo link name is repeated, so screen readers read &ldquo;Digital Advantage&rdquo;
-                        twice]
+                        Visually hidden element flagged with a contrast issue during automated testing
                       </td>
-                      <td className="py-3.5 px-4 font-medium whitespace-nowrap">2.4.4 Link purpose</td>
+                      <td className="py-3.5 px-4 font-medium whitespace-nowrap">1.4.3 Contrast (Minimum)</td>
                       <td className="py-3.5 px-4">[Month Year]</td>
                     </tr>
                   </tbody>
@@ -344,8 +346,8 @@ export default async function AccessibilityPage() {
               This statement was prepared on 8/12/26.
             </p>
             <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
-              This website was last tested on 8/12/26. The test was carried out by Digital Advantage, using [automated
-              tools such as WAVE or axe, plus manual checks with keyboard and screen reader].
+              This website was last tested on 15/12/26. The test was carried out by Digital Advantage, using WAVE and
+              automated accessibility checks alongside manual checks with keyboard and screen reader.
             </p>
           </section>
         </article>
