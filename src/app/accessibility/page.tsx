@@ -247,19 +247,23 @@ export default async function AccessibilityPage() {
               </p>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">Compliance status</h3>
+           <div className="space-y-3">
+              <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 tracking-wide">
+                Compliance status
+              </h3>
               <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
                 This website is partially compliant with WCAG 2.2 AA, due to the non-compliances listed below.
               </p>
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">Non-accessible content</h3>
+              <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 tracking-wide">
+                Non-accessible content
+              </h3>
               <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
                 The content listed below is not accessible for the following reasons.
               </p>
-              <h4 className="text-base font-black text-slate-900 dark:text-white">
+              <h4 className="text-sm font-normal uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Non-compliance with the accessibility regulations
               </h4>
 
@@ -300,7 +304,9 @@ export default async function AccessibilityPage() {
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">Policies and other documents</h3>
+              <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 tracking-wide">
+                Policies and other documents
+              </h3>
               <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
                 We publish our policies, including our safeguarding policies, as web pages rather than PDFs, so they work
                 with screen readers and can be resized. If you need a document in a different format, please contact us.
@@ -308,7 +314,9 @@ export default async function AccessibilityPage() {
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">Content on other websites</h3>
+              <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 tracking-wide">
+                Content on other websites
+              </h3>
               <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
                 This website links to other websites, including disc.ac.uk, the YourDNA showcase and the Charity
                 Commission register. We are not responsible for the accessibility of those websites.
