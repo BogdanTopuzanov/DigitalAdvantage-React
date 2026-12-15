@@ -106,7 +106,7 @@ export default async function BlogPage() {
             {allPosts.map((post, index) => (
               <article
                 key={post.slug || index}
-                className="bg-white dark:bg-slate-900 transition-all overflow-hidden p-6 sm:p-8"
+                className="bg-white dark:bg-slate-900 transition-all overflow-hidden py-6 sm:py-8 px-0"
               >
                 {/* Header: Title, Date, Author */}
                 <header className="mb-6">
