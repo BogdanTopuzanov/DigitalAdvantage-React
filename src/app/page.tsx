@@ -171,7 +171,7 @@ export default async function Home() {
           aria-hidden="true"
         >
           <Image
-            src="/images/A2 CH(01).png"
+            src="/images/A2 CH(01).webp"
             alt="DISC student artwork"
             fill
             className="object-cover"
@@ -233,7 +233,7 @@ export default async function Home() {
           aria-hidden="true"
         >
           <Image
-            src="/images/IMG_7667_Kieron Ridler.PNG"
+            src="/images/IMG_7667_Kieron Ridler.webp"
             alt="DISC students on a trip"
             fill
             className="object-cover"

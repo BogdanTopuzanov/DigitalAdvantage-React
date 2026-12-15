@@ -91,33 +91,34 @@ export default async function AccessibilityPage() {
             <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
               We have designed this website so that you should be able to:
             </p>
-            <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-6 border border-slate-100/60 dark:border-slate-800">
+            <div className="p-6">
               <ul className="space-y-3 text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
-                <li className="flex items-start gap-3">
+               
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>zoom in up to 400% without the text spilling off the screen</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>navigate the whole site using just a keyboard, with a visible focus outline</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>skip straight to the main content using the &ldquo;Skip to main content&rdquo; link</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>use the site with a screen reader (such as NVDA, JAWS or VoiceOver)</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>change colours, contrast levels and fonts using your browser or device settings</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>read text with good contrast against the background</span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li >
                   <span className="w-2 h-2 rounded-full bg-green-500 mt-2.5 shrink-0" aria-hidden="true" />
                   <span>turn off animation by setting &ldquo;reduce motion&rdquo; on your device</span>
                 </li>
@@ -289,14 +290,14 @@ export default async function AccessibilityPage() {
                         (caroline.d@disc.ac.uk)
                       </td>
                       <td className="py-3.5 px-4 font-medium whitespace-nowrap">1.4.3 Contrast (Minimum)</td>
-                      <td className="py-3.5 px-4">[Month Year]</td>
+                      <td className="py-3.5 px-4">01 2027</td>
                     </tr>
                     <tr>
                       <td className="py-3.5 px-4">
                         Visually hidden element flagged with a contrast issue during automated testing
                       </td>
                       <td className="py-3.5 px-4 font-medium whitespace-nowrap">1.4.3 Contrast (Minimum)</td>
-                      <td className="py-3.5 px-4">[Month Year]</td>
+                      <td className="py-3.5 px-4">01 2027</td>
                     </tr>
                   </tbody>
                 </table>
@@ -334,7 +335,7 @@ export default async function AccessibilityPage() {
             </h2>
             <p className="text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">We will:</p>
             <ul className="space-y-2.5 text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 list-disc pl-5">
-              <li>fix the issues listed above by [Month Year]</li>
+              <li>fix the issues listed above by 01 2027</li>
               <li>check new pages and documents for accessibility before we publish them</li>
               <li>publish new documents as accessible web pages where possible, instead of PDFs</li>
               <li>test the website at least once a year and update this statement</li>
